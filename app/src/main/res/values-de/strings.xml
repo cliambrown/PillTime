@@ -96,9 +96,9 @@
     <string name="inventory">Vorrat: %1$s</string>
     <string name="dose_saved">Dosis gespeichert</string>
     <string name="med_saved">Medikation gespeichert</string>
-    <string name="error_importing_database">Fehler beim Importieren der Datenbank</string>
+    <string name="error_importing_database">Fehler beim Importieren der Datenbank:</string>
     <string name="data_imported">Die Daten wurden importiert</string>
-    <string name="error_exporting_database">Fehler beim Exportieren der Datenbank</string>
+    <string name="error_exporting_database">Fehler beim Exportieren der Datenbank:</string>
     <string name="data_exported">Die Daten wurden exportiert</string>
     <string name="database_cleared">Datenbank geleert</string>
     <string name="interface_title">Bedienoberfläche</string>
@@ -120,13 +120,13 @@
     <string name="green">Grün</string>
     <string name="emerald">Smaragd</string>
     <string name="teal">Türkis</string>
-    <string name="cyan">Cyan</string>
+    <string name="cyan">Cyanblau</string>
     <string name="sky">Himmel</string>
     <string name="blue">Blau</string>
     <string name="indigo">Indigo</string>
     <string name="violet">Violett</string>
     <string name="purple">Lila</string>
-    <string name="fuchsia">Fuchsia</string>
+    <string name="fuchsia">Pink</string>
     <string name="pink">Rosa</string>
     <string name="rose">Rosenrot</string>
     <string name="disclaimer_title">Haftungsausschluss</string>
@@ -155,14 +155,14 @@
     <!-- Example: "last taken: never" -->
     <string name="never">nie</string>
     <string name="about_app">Über Pill Time</string>
-    <string name="changelog_title">Neue Funktionen</string>
+    <string name="changelog_title">Was ist neu</string>
     <string name="info_link_title">Quellcode und weitere Informationen auf GitHub verfügbar</string>
     <string name="translation_link_title">Hilf mit diese App zu übersetzen</string>
     <string name="welcome_dialog_title">Neue Funktionen</string>
     <string name="home">Start</string>
     <string name="archives">Archiv</string>
     <string name="help">Hilfe &amp; Info</string>
-    <string name="welcome_dialog_content">"NEU: Medikamente können archiviert werden, um sie zu verstecken.\\nNEU: Überprüfe die Berechtigungen um Benachrichtigungen pünktlich zu bekommen (anstatt 10 Minuten verspätet)!     "</string>
+    <string name="welcome_dialog_content">NEU: Medikamente können archiviert werden, um sie zu verstecken.\n\nNEU: Überprüfe die Berechtigungen um Benachrichtigungen pünktlich zu bekommen (anstatt 10 Minuten verspätet)!</string>
     <string name="check_permissions">Überprüfe Berechtigungen</string>
     <string name="error">Fehler:</string>
     <string name="error_saving_to_database">Konnte die Datenbank nicht speichern</string>
@@ -231,4 +231,8 @@
     <string name="tip_delayed_notifications_4">Geräteeinstellungen &gt; Apps &gt; Pill Time &gt; Akkunutzung &gt; Hintergrundbenutzung erlauben (Berühren für Optionen) &gt; Unbeschränkt</string>
     <string name="tip_delayed_notifications_5">Geräteeinstellungen &gt; Apps &gt; Spezieller App-Zugriff &gt; Wecker &amp; Erinnerungen &gt; Pill Time &gt; An</string>
     <string name="translate_on_weblate">\"Pill Time\"-Übersetzungen auf Weblate hinzufügen</string>
+    <string name="notification_with_sound">Benachrichtigung mit Ton</string>
+    <string name="notification_without_sound">Benachrichtigung ohne Ton</string>
+    <string name="no_notification">Keine Benachrichtigung</string>
+    <string name="expired">Abgelaufen</string>
 </resources>
