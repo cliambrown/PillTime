@@ -213,4 +213,28 @@
     <string name="invalid_dose_count">Montant de dose invalide</string>
     <string name="invalid_dose_datetime">Date invalide</string>
     <string name="help">Assistance</string>
+    <string name="exact_alarm_permission_explanation">Cette application a besoin de l\'autorisation d\'alarme exacte pour afficher les notifications dès qu\'une dose arrive à expiration. (Les notifications à l\'heure exacte consomment un peu plus de batterie.)\n \nSans cette autorisation, les notifications peuvent arriver jusqu\'à 10 minutes après l\'expiration d\'une dose.\n \nVoulez-vous ouvrir la page des autorisations pour recevoir vos notifications de dose à l\'heure, ou ignorer ce message et accepter des notifications légèrement retardées ?</string>
+    <string name="continue_option">Ouvrir les paramètres</string>
+    <string name="notifications_disabled">Attention : les notifications de Pill Time sont désactivées par votre appareil faute d\'autorisations. Ouvrez les paramètres de votre appareil pour autoriser Pill Time à envoyer des notifications.</string>
+    <string name="exact_alarms_denied_title">Notifications retardées</string>
+    <string name="exact_alarms_denied">Vos notifications peuvent être retardées de 10 minutes maximum, car l\'autorisation d\'alarme exacte a été refusée. Pour recevoir les notifications à l\'heure lorsque les doses arrivent à expiration, ouvrez les paramètres de votre appareil et activez l\'autorisation Alarmes pour Pill Time.</string>
+    <string name="tip_delayed_notifications_2">Paramètres de l\'appareil &gt; Applications &gt; Pill Time &gt; Notifications &gt; tout activer</string>
+    <string name="tip_delayed_notifications_3">Paramètres de l\'appareil &gt; Applications &gt; Pill Time &gt; Utilisation de la batterie par l\'appli &gt; Autoriser l\'utilisation en arrière-plan &gt; Activé</string>
+    <string name="tip_delayed_notifications_4">Paramètres de l\'appareil &gt; Applications &gt; Pill Time &gt; Utilisation de la batterie par l\'appli &gt; Autoriser l\'utilisation en arrière-plan (appuyer pour les options) &gt; Non restreinte</string>
+    <string name="tip_delayed_notifications_5">Paramètres de l\'appareil &gt; Applications &gt; Accès spécifiques des applications &gt; Alarmes et rappels &gt; Pill Time &gt; Activé</string>
+    <string name="battery_optimized_title">Optimisation de la batterie détectée</string>
+    <string name="battery_optimized">Votre appareil semble optimiser l\'utilisation de la batterie de Pill Time, ce qui peut retarder les notifications d\'expiration des doses. Essayez de régler l\'utilisation de la batterie de Pill Time sur Non restreinte dans les paramètres de votre appareil.</string>
+    <plurals name="doses_selected">
+        <item quantity="one">%1$d dose sélectionnée</item>
+        <item quantity="many">%1$d de doses sélectionnées</item>
+        <item quantity="other">%1$d doses sélectionnées</item>
+    </plurals>
+    <plurals name="dialog_delete_selected_doses">
+        <item quantity="one">Voulez-vous vraiment supprimer %1$d dose sélectionnée ? Cette action est irréversible.</item>
+        <item quantity="many">Voulez-vous vraiment supprimer %1$d de doses sélectionnées ? Cette action est irréversible.</item>
+        <item quantity="other">Voulez-vous vraiment supprimer %1$d doses sélectionnées ? Cette action est irréversible.</item>
+    </plurals>
+    <string name="notification_with_sound">Notification avec son</string>
+    <string name="notification_without_sound">Notification sans son</string>
+    <string name="no_notification">Aucune notification</string>
 </resources>
