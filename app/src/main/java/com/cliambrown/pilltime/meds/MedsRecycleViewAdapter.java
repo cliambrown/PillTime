@@ -151,7 +151,6 @@ public class MedsRecycleViewAdapter extends RecyclerView.Adapter<MedsRecycleView
                             .setTitle(R.string.delete)
                             .setPositiveButton(R.string.yes, (dialog, id) -> {
                                 mApp.deleteMedById(medID);
-                                MedsRecycleViewAdapter.this.notifyItemRemoved(holder.getBindingAdapterPosition());
                             })
                             .setNegativeButton(R.string.cancel, (dialog, id) -> dialog.dismiss());
                     builder.show();
