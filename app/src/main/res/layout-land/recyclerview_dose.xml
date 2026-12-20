@@ -15,6 +15,7 @@
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintEnd_toEndOf="parent">
 
+    <!--  Ignore warnings: this LinearLayout is needed  -->
     <LinearLayout
         android:id="@+id/ll_rvDose_doseInfo"
         android:layout_width="0dp"
@@ -78,6 +79,19 @@
                         android:textColor="?attr/lightText"/>
 
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_rvDose_customHours"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:drawableTint="?attr/lightText"
+                    app:drawableStartCompat="@drawable/ic_baseline_access_time_24_14dp"
+                    android:drawablePadding="4dp"
+                    android:breakStrategy="balanced"
+                    android:textColor="?attr/lightText"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tv_rvDose_notificationWithSound"

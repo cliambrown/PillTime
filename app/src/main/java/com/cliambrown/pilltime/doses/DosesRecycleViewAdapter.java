@@ -84,7 +84,7 @@ public class DosesRecycleViewAdapter extends RecyclerView.Adapter<DosesRecycleVi
         long takenAt = holder.dose.getTakenAt();
         holder.tv_rvDose_takenAt.setText(Utils.buildTimeOnDateString(context, takenAt));
 
-        long expiresAtUnix = holder.dose.getTakenAt() + med.getDoseDurationInSeconds();
+        long expiresAtUnix = holder.dose.getExpiresAt();
         holder.tv_rvDose_expiresAt.setText(Utils.buildTimeOnDateString(context, expiresAtUnix));
 
         holder.onTimesChanged();
@@ -192,6 +192,7 @@ public class DosesRecycleViewAdapter extends RecyclerView.Adapter<DosesRecycleVi
         final ImageView iv_rvDose_active;
         final TextView tv_rvDose_expires;
         final TextView tv_rvDose_expiresAt;
+        final TextView tv_rvDose_customHours;
         final TextView tv_rvDose_notificationWithSound;
         final TextView tv_rvDose_notificationWithoutSound;
         final TextView tv_rvDose_noNotification;
@@ -216,6 +217,7 @@ public class DosesRecycleViewAdapter extends RecyclerView.Adapter<DosesRecycleVi
             iv_rvDose_active = itemView.findViewById(R.id.iv_rvDose_active);
             tv_rvDose_expires = itemView.findViewById(R.id.tv_rvDose_expires);
             tv_rvDose_expiresAt = itemView.findViewById(R.id.tv_rvDose_expiresAt);
+            tv_rvDose_customHours = itemView.findViewById(R.id.tv_rvDose_customHours);
             tv_rvDose_notificationWithSound = itemView.findViewById(R.id.tv_rvDose_notificationWithSound);
             tv_rvDose_notificationWithoutSound = itemView.findViewById(R.id.tv_rvDose_notificationWithoutSound);
             tv_rvDose_noNotification = itemView.findViewById(R.id.tv_rvDose_noNotification);
@@ -281,6 +283,21 @@ public class DosesRecycleViewAdapter extends RecyclerView.Adapter<DosesRecycleVi
             spansList.add(spans);
             String unformattedTaken = context.getString(R.string.taken);
             tv_rvDose_taken.setText(Utils.styleString(unformattedTaken, spansList, dose.getTakenAtTimeAgo()));
+
+            if (dose.getHours() < 0) {
+                tv_rvDose_customHours.setVisibility(View.GONE);
+            } else {
+                int stringId = R.plurals.custom_dose_hours;
+                int doseHours = dose.getHours();
+                if (doseHours % 24 == 0) {
+                    stringId = R.plurals.custom_dose_days;
+                    doseHours = doseHours / 24;
+                }
+                tv_rvDose_customHours.setText(
+                        context.getResources().getQuantityString(stringId, doseHours, doseHours)
+                );
+                tv_rvDose_customHours.setVisibility(View.VISIBLE);
+            }
         }
 
         public void onMedColorChanged() {

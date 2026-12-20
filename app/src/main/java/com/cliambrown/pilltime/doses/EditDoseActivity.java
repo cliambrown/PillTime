@@ -10,9 +10,12 @@ import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.TextView;
 import android.widget.TimePicker;
 
@@ -20,6 +23,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.widget.AppCompatSpinner;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.DialogFragment;
 
@@ -43,6 +47,10 @@ public class EditDoseActivity extends SimpleMenuActivity {
     TextView tv_editDose_notificationsDisabled;
     SwitchCompat switch_editDose_notify;
     SwitchCompat switch_editDose_notifySound;
+    SwitchCompat switch_editDose_useMedDoseHours;
+    LinearLayout ll_editDose_hours;
+    NumberPicker np_editDose_hoursDays;
+    AppCompatSpinner sp_editDose_daysHours;
     ExtendedFloatingActionButton btn_editDose_save;
     PillTimeApplication mApp;
     int medID, doseID;
@@ -75,6 +83,23 @@ public class EditDoseActivity extends SimpleMenuActivity {
         tv_editDose_notificationsDisabled = findViewById(R.id.tv_editDose_notificationsDisabled);
         switch_editDose_notify = findViewById(R.id.switch_editDose_notify);
         switch_editDose_notifySound = findViewById(R.id.switch_editDose_notifySound);
+        switch_editDose_useMedDoseHours = findViewById(R.id.switch_editDose_useMedDoseHours);
+        ll_editDose_hours = findViewById(R.id.ll_editDose_hours);
+
+        np_editDose_hoursDays = findViewById(R.id.np_editDose_hoursDays);
+        np_editDose_hoursDays.setMinValue(1);
+        np_editDose_hoursDays.setMaxValue(1000);
+        np_editDose_hoursDays.setWrapSelectorWheel(false);
+
+        sp_editDose_daysHours = findViewById(R.id.sp_editDose_daysHours);
+        // Create an ArrayAdapter using the string array and a default spinner layout.
+        String[] spinnerItems = {getString(R.string.hours), getString(R.string.days)};
+        ArrayAdapter<CharSequence> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, spinnerItems);
+        // Specify the layout to use when the list of choices appears.
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        // Apply the adapter to the spinner.
+        sp_editDose_daysHours.setAdapter(adapter);
+
         btn_editDose_save = findViewById(R.id.btn_editDose_save);
 
         Intent intent = getIntent();
@@ -104,14 +129,30 @@ public class EditDoseActivity extends SimpleMenuActivity {
             }
             setTitle(getString(R.string.edit_dose_title,  "\"" + med.getName() + "\""));
             selectedDatetime.setTimeInMillis(dose.getTakenAt() * 1000L);
+            if (dose.getHours() > 0) {
+                if (dose.getHours()  % 24 == 0) {
+                    np_editDose_hoursDays.setValue(dose.getHours() / 24);
+                    sp_editDose_daysHours.setSelection(1, false);
+                } else {
+                    np_editDose_hoursDays.setValue(dose.getHours());
+                }
+            } else {
+                np_editDose_hoursDays.setValue(med.getDoseHours());
+            }
         } else {
             long now = System.currentTimeMillis() / 1000L;
             dose = new Dose(doseID, medID, med.getDefaultDoseCount(), now,
                     med.getNetNotifyDefault(EditDoseActivity.this),
                     med.getNetNotifySoundDefault(EditDoseActivity.this),
+                    -1,
                     EditDoseActivity.this);
             setTitle(getString(R.string.new_dose_title, "\"" + med.getName() + "\""));
+            np_editDose_hoursDays.setValue(med.getDoseHours());
         }
+
+        et_editDose_count.setText(Utils.getStrFromDbl(dose.getCount()));
+        onTimeChanged();
+        onDateChanged();
 
         switch_editDose_notify.setChecked(dose.getNotify());
         switch_editDose_notifySound.setChecked(dose.getNotifySound());
@@ -128,9 +169,11 @@ public class EditDoseActivity extends SimpleMenuActivity {
             if (isChecked) mApp.recordEnabledNotifications();
         });
 
-        et_editDose_count.setText(Utils.getStrFromDbl(dose.getCount()));
-        onTimeChanged();
-        onDateChanged();
+        switch_editDose_useMedDoseHours.setChecked(dose.getHours() < 0);
+        ll_editDose_hours.setVisibility(switch_editDose_useMedDoseHours.isChecked() ? View.GONE : View.VISIBLE);
+        switch_editDose_useMedDoseHours.setOnCheckedChangeListener((compoundButton, isChecked) -> {
+            ll_editDose_hours.setVisibility(isChecked ? View.GONE : View.VISIBLE);
+        });
 
         btn_editDose_minusCount.setOnClickListener(view -> incrementCount(-1D));
 
@@ -145,11 +188,21 @@ public class EditDoseActivity extends SimpleMenuActivity {
             double count;
             boolean notify;
             boolean notifySound;
+            boolean useMedDoseHours;
+            int hours = -1;
+            boolean isDays;
 
             try {
                 count = Double.parseDouble(et_editDose_count.getText().toString());
                 notify = switch_editDose_notify.isChecked();
                 notifySound = switch_editDose_notifySound.isChecked();
+                useMedDoseHours = switch_editDose_useMedDoseHours.isChecked();
+                if (!useMedDoseHours) {
+                    hours = np_editDose_hoursDays.getValue();
+                    isDays = sp_editDose_daysHours.getSelectedItemPosition() == 1;
+                    if (isDays) hours *= 24;
+                    if (hours <= 0) mApp.handleDoseSaveError(getString(R.string.invalid_data));
+                }
             } catch (Exception e) {
                 mApp.handleDoseSaveError(getString(R.string.invalid_data));
                 return;
@@ -163,7 +216,7 @@ public class EditDoseActivity extends SimpleMenuActivity {
 
             long unixTime = selectedDatetime.getTimeInMillis() / 1000L;
 
-            Dose dose1 = new Dose(doseID, medID, count, unixTime, notify, notifySound, EditDoseActivity.this);
+            Dose dose1 = new Dose(doseID, medID, count, unixTime, notify, notifySound, hours, EditDoseActivity.this);
 
             if (doseID > -1) {
                 if (mApp.setDose(med, dose1)) EditDoseActivity.this.finish();

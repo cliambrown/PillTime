@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Pill Time</string>
     <string name="med_name">Naam</string>
-    <string name="max">max</string>
+    <string name="max">Max</string>
     <plurals name="max_dose_per_hour">
         <item quantity="one">max %1$d / u</item>
         <item quantity="other">max %1$d / %2$d u</item>

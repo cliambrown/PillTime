@@ -39,6 +39,16 @@ public class Utils {
         return nf.format(val);
     }
 
+    public static int oneOrNotOne(double val) {
+        if (val == 1.000D) return 1;
+        int rounded = (int) Math.round(val);
+        if (rounded == 1) {
+            if (val < 1.0D) return 0;
+            return 2;
+        }
+        return rounded;
+    }
+
     public static String buildTimeOnDateString(Context context, long unixTime) {
         long unixTimeMs = unixTime * 1000L;
         String timeStr = DateUtils.formatDateTime(context, unixTimeMs, DateUtils.FORMAT_SHOW_TIME).toLowerCase();
@@ -138,17 +148,9 @@ public class Utils {
         return stringBuilder.toString();
     }
 
-    public static SpannableString buildTakenInPastString(Context context, @AttrRes int colorAttrResId, double takenAmount, int doseHours) {
-        String takenInPastRaw;
-        if (doseHours % 24 == 0) {
-            doseHours /= 24;
-            takenInPastRaw = context.getResources().getQuantityString(R.plurals.taken_in_past_days, doseHours);
-        } else {
-            takenInPastRaw = context.getResources().getQuantityString(R.plurals.taken_in_past_hours, doseHours);
-        }
-
-        String takenAmountString = Utils.getStrFromDbl(takenAmount);
-
+    public static SpannableString buildActiveDosesString(Context context, @AttrRes int colorAttrResId, double activeDoseCount, int doseHours) {
+        String activeDosesRaw = context.getResources().getQuantityString(R.plurals.active_doses, (int) activeDoseCount);
+        String activeDoseCountString = Utils.getStrFromDbl(activeDoseCount);
         List<List<ParcelableSpan>> spansList = new ArrayList<>();
         List<ParcelableSpan> spans = new ArrayList<>();
         spans.add(new RelativeSizeSpan(1.5f));
@@ -156,7 +158,7 @@ public class Utils {
         spans.add(new ForegroundColorSpan(color));
         spans.add(new StyleSpan(Typeface.BOLD));
         spansList.add(spans);
-        return styleString(takenInPastRaw, spansList, takenAmountString, doseHours);
+        return styleString(activeDosesRaw, spansList, activeDoseCountString, doseHours);
     }
 
     /**
@@ -188,10 +190,10 @@ public class Utils {
         return spannableString;
     }
 
-    public static String buildMaxDosePerHourString(Context context, int maxDose, int doseHours) {
+    public static String buildMaxDosePerHourString(Context context, double maxDose, int doseHours) {
         String maxDosePerHour;
         if (doseHours % 24 == 0) {
-            int doseDays = doseHours / 24;
+            int doseDays = Math.round((float) doseHours / 24);
             maxDosePerHour = context.getResources().getQuantityString(R.plurals.max_dose_per_day, doseDays, maxDose,
                     doseDays);
         } else {

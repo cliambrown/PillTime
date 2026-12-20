@@ -13,7 +13,7 @@
     <string name="unarchive">Désarchiver</string>
     <string name="med_name">Nom</string>
     <!-- "max" as in maximum, shortened to save space -->
-    <string name="max">max</string>
+    <string name="max">Max</string>
     <plurals name="max_dose_per_hour" tools:ignore="MissingQuantity">
         <item quantity="one">max %1$d / h</item>
         <item quantity="other">max %1$d / %2$d h</item>
@@ -103,9 +103,9 @@
     <string name="notifications_description">Vous pouvez également définir des préférences de notification par défaut pour chaque médicament, et modifier les paramètres de notification pour chaque dose.</string>
     <string name="notify_expiring_dose">Afficher une notification lorsqu\'une dose s\'expire</string>
     <string name="notification_sound">Émettre un son avec la notification</string>
-    <string name="show_day_dose_count">Afficher aussi le nombre de doses prises au cours des dernières 24 heures sur la pgae d\'historique de ce médicament ?</string>
-    <string name="override_global_notify_defaults">Utiliser des préférences de notification par défaut spécifiques pour ce médicament ? (Vous pouvez toujours modifier les paramètres de notification pour chaque dose.)</string>
-    <string name="track_inventory">Suivez votre stock personnel de ce médicament ?</string>
+    <string name="show_day_dose_count">Afficher aussi le nombre de doses prises au cours des dernières 24 heures sur la pgae d\'historique de ce médicament</string>
+    <string name="override_global_notify_defaults">Utiliser des préférences de notification par défaut spécifiques pour ce médicament (vous pouvez toujours modifier les paramètres de notification pour chaque dose)</string>
+    <string name="track_inventory">Suivez votre stock personnel de ce médicament</string>
     <string name="reported_inventory">doses actuellement disponibles en stock</string>
     <string name="inventory_reported_at">Dernières doses restantes enregistrées %1$s</string>
     <string name="inventory">%1$s en stock</string>

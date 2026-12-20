@@ -137,18 +137,24 @@ public class PillTimeApplication extends Application {
         }
     }
 
-    public void clearMeds() {
+    public void clearDb() {
         dbHelper.clearDB();
         meds.clear();
         Intent intent = new Intent();
         intent.setAction("com.cliambrown.broadcast.DB_CLEARED");
         sendBroadcast(intent);
         showToast(R.string.database_cleared);
+        NotificationsHelper.rescheduleAllNotifications(context);
     }
 
     public void repairDb() {
         dbHelper.repairDb();
+        loadMeds();
+        Intent intent = new Intent();
+        intent.setAction("com.cliambrown.broadcast.DB_REPAIRED");
+        sendBroadcast(intent);
         showToast(R.string.database_repaired);
+        NotificationsHelper.rescheduleAllNotifications(context);
     }
 
     public List<Med> getMeds() {
@@ -213,9 +219,7 @@ public class PillTimeApplication extends Application {
         int medID = med.getId();
         for (Med listMed : meds) {
             if (listMed.getId() == medID) {
-                // Check expiry times BEFORE rescheduling (use listMed, not med)
-                long now = System.currentTimeMillis() * 1000L;
-                long rescheduleBeforeTakenAt = now - listMed.getDoseDurationInSeconds();
+                boolean rescheduleNotifications = med.getDoseHours() != listMed.getDoseHours();
 
                 listMed.setName(med.getName());
                 listMed.setMaxDose(med.getMaxDose());
@@ -236,13 +240,10 @@ public class PillTimeApplication extends Application {
                 sendBroadcast(intent);
 
                 if (medSort.equals(getString(R.string.med_sort_value_alpha))) repositionMed(listMed);
-
-                List<Dose> doses = listMed.getDoses();
-                for (Dose dose : doses) {
-                    if (dose.getTakenAt() <= rescheduleBeforeTakenAt) break;
-                    scheduleNotification(listMed, dose);
-                }
                 showToast(R.string.med_saved);
+                if (rescheduleNotifications) {
+                    NotificationsHelper.rescheduleAllNotifications(context);
+                }
                 return true;
             }
         }
@@ -293,6 +294,7 @@ public class PillTimeApplication extends Application {
         intent.putExtra("medID", medID);
         sendBroadcast(intent);
         showToast(R.string.med_deleted);
+        NotificationsHelper.rescheduleAllNotifications(context);
     }
 
     public void sortMeds() {
@@ -484,11 +486,11 @@ public class PillTimeApplication extends Application {
         sendBroadcast(intent);
         repositionMed(med);
         showToast(R.string.doses_deleted);
+        NotificationsHelper.rescheduleAllNotifications(context);
     }
 
     public void scheduleNotification(Med med, Dose dose) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-
         Intent intent = new Intent(context, AlarmBroadcastReceiver.class);
         intent.putExtra("doseID", dose.getId());
         intent.putExtra("medID", med.getId());
@@ -496,15 +498,23 @@ public class PillTimeApplication extends Application {
         intent.putExtra("setSilent", !dose.getNotifySound());
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, dose.getId(), intent, FLAG_IMMUTABLE);
         am.cancel(pendingIntent);
-        if (!dose.getNotify()) return;
+        if (!dose.getNotify()) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                NotificationsHelper.removeNotificationId(context, dose.getId());
+            }
+            return;
+        }
         long now = System.currentTimeMillis();
-        long triggerAtMillis = (dose.getTakenAt() + med.getDoseDurationInSeconds()) * 1000L;
+        long triggerAtMillis = (dose.getExpiresAt()) * 1000L;
         if (triggerAtMillis < now) return;
 
         if (hasExactAlarmPermission(am)) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
         } else {
             am.setWindow(AlarmManager.RTC_WAKEUP, triggerAtMillis, 10 * 60 * 1000, pendingIntent);
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            NotificationsHelper.storeNotificationId(context, dose.getId());
         }
     }
 

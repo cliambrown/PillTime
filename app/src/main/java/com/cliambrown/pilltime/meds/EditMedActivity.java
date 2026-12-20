@@ -143,15 +143,18 @@ public class EditMedActivity extends SimpleMenuActivity {
 
         switch_editMed_trackInventory.setOnCheckedChangeListener((compoundButton, isChecked) -> {
             ll_editMed_trackInventory.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-            tv_editMed_inventoryReportedAt.setVisibility(isChecked && med != null && med.getInventoryReportedAt() > 0 ?
-                    View.VISIBLE : View.GONE);
+            tv_editMed_inventoryReportedAt.setVisibility(
+                    isChecked && med != null && med.getInventoryReportedAt() > 0
+                            ? View.VISIBLE
+                            : View.GONE
+            );
         });
 
         colors = getResources().getStringArray(R.array.color_options);
 
         if (med != null) {
             et_editMed_name.setText(med.getName());
-            np_editMed_maxDose.setValue(med.getMaxDose());
+            np_editMed_maxDose.setValue(Math.round((float) med.getMaxDose()));
             if (med.getDoseHours() % 24 == 0) {
                 np_editMed_doseHoursDays.setValue(med.getDoseHours() / 24);
                 sp_editMed_daysHours.setSelection(1, false);
@@ -259,7 +262,7 @@ public class EditMedActivity extends SimpleMenuActivity {
                 int maxDose = np_editMed_maxDose.getValue();
                 int doseHours = np_editMed_doseHoursDays.getValue();
                 boolean isDays = sp_editMed_daysHours.getSelectedItemPosition() == 1;
-                if (isDays)doseHours *= 24;
+                if (isDays) doseHours *= 24;
                 int defaultDoseCount = np_editMed_defaultDoseCount.getValue();
                 boolean showDayDoseCount = switch_editMed_showDayDoseCount.isChecked();
                 boolean overrideGlobalNotifyDefaults = switch_editMed_overrideGlobalNotifyDefaults.isChecked();

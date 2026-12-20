@@ -61,7 +61,7 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tv_rvMed_takenInPast"
+                android:id="@+id/tv_rvMed_activeDoses"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_rounded_middle_secondary"
@@ -73,7 +73,7 @@
                 android:textSize="16sp" />
 
             <TextView
-                android:id="@+id/tv_rvMed_latestDoseExpiresIn"
+                android:id="@+id/tv_rvMed_nextDoseExpiresIn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_rounded_middle_secondary"

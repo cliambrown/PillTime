@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.util.Log;
 
 import androidx.core.app.ActivityCompat;
@@ -80,10 +81,17 @@ public class AlarmBroadcastReceiver extends BroadcastReceiver {
             // to handle the case where the user grants the permission. See the documentation
             // for ActivityCompat#requestPermissions for more details.
             Log.w(AlarmBroadcastReceiver.class.getName(), "Can't show notification. Permission NOT granted!");
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                NotificationsHelper.removeNotificationId(context, doseID);
+            }
             return;
         }
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
         notificationManager.notify(doseID, builder.build());
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            NotificationsHelper.removeNotificationId(context, doseID);
+        }
     }
 }

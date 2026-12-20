@@ -95,6 +95,7 @@ public class MainActivity extends AppCompatActivity {
         broadcastReceiver = new MainBroadcastReceiver();
         broadcastReceiverFilter = new IntentFilter();
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.DB_CLEARED");
+        broadcastReceiverFilter.addAction("com.cliambrown.broadcast.DB_REPAIRED");
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.DATA_IMPORTED");
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.MED_ADDED");
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.MED_EDITED");
@@ -176,6 +177,7 @@ public class MainActivity extends AppCompatActivity {
 
             switch (action) {
                 case "com.cliambrown.broadcast.DB_CLEARED":
+                case "com.cliambrown.broadcast.DB_REPAIRED":
                 case "com.cliambrown.broadcast.DATA_IMPORTED":
                     getMeds();
                     mAdapter.notifyDataSetChanged();

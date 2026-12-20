@@ -71,7 +71,7 @@
     <string name="welcome_dialog_title">Nuevas Características</string>
     <string name="app_name">Pill Time</string>
     <string name="med_name">Nombre</string>
-    <string name="max">máx.</string>
+    <string name="max">Máx.</string>
     <plurals name="max_dose_per_hour">
         <item quantity="one">máx. %1$d cada hora</item>
         <item quantity="many">máx. %1$d cada %2$d horas</item>
@@ -158,8 +158,8 @@
     <string name="notifications_title">Valores Por Defecto Para Notificaciones</string>
     <string name="notify_expiring_dose">Mostrar una notificación cuando expire la dosis</string>
     <string name="notification_sound">Añadir sonido a la notificación</string>
-    <string name="show_day_dose_count">¿Mostrar también el número de dosis tomadas durante las últimas 24 horas en el histórico de este medicamento?</string>
-    <string name="track_inventory">¿Supervisar tu inventario personal de este medicamento?</string>
+    <string name="show_day_dose_count">Mostrar también el número de dosis tomadas durante las últimas 24 horas en el histórico de este medicamento</string>
+    <string name="track_inventory">Supervisar tu inventario personal de este medicamento</string>
     <string name="med">Medicamento</string>
     <string name="dialog_repair_db">Antes de intentar reparar tu base de datos, deberías hacer una copia de seguridad usando la característica de exportación. Pulsa Cancelar para volver atrás, o Reparar para reparar la base de datos.</string>
     <string name="repair">Reparar</string>
@@ -167,7 +167,7 @@
     <string name="repair_db_description">Puede utilizarse si aparecen errores durante el uso de la app</string>
     <string name="clear_meds_and_doses">Elimina todos los medicamentos y el histórico de dosis de tu dispositivo</string>
     <string name="notifications_description">También puedes definir las preferencias de notificación por defecto para cada medicamento, y puedes cambiar las opciones de notificación para cada dosis.</string>
-    <string name="override_global_notify_defaults">¿Usar preferencias de notificación personalizadas para este medicamento? (Puedes cambiar las opciones de notificación para cada dosis.)</string>
+    <string name="override_global_notify_defaults">Usar preferencias de notificación personalizadas para este medicamento (puedes cambiar las opciones de notificación para cada dosis)</string>
     <string name="database_repaired">Base de datos reparada</string>
     <string name="interface_title">Interfaz</string>
     <string name="med_sort_title">Orden De Medicamentos</string>

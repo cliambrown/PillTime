@@ -20,7 +20,7 @@
             android:paddingBottom="80dp">
 
             <TextView
-                android:id="@+id/tv_editDose_editDose_Label"
+                android:id="@+id/tv_editDose_countLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -38,7 +38,7 @@
                 android:orientation="horizontal"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_editDose_editDose_Label"
+                app:layout_constraintTop_toBottomOf="@id/tv_editDose_countLabel"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp">
@@ -193,6 +193,56 @@
                 app:layout_constraintTop_toBottomOf="@+id/switch_editDose_notify"
                 android:visibility="gone"
                 />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_editDose_useMedDoseHours"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:text="@string/use_med_dose_hours"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/switch_editDose_notifySound"
+                />
+
+            <LinearLayout
+                android:id="@+id/ll_editDose_hours"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:orientation="horizontal"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/switch_editDose_useMedDoseHours"
+                android:gravity="center_vertical"
+                android:visibility="gone"
+                >
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/expires_after"
+                    android:textColor="?attr/colorPrimary"
+                    android:labelFor="@+id/np_editDose_maxDose"/>
+
+                <NumberPicker
+                    android:id="@+id/np_editDose_hoursDays"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp" />
+
+                <androidx.appcompat.widget.AppCompatSpinner
+                    android:id="@+id/sp_editDose_daysHours"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hour_or_day"
+                    android:minHeight="48dp"/>
+
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -3,7 +3,7 @@
     <string name="app_name">Pill Time</string>
     <string name="med_name">Name</string>
     <!-- "max" as in maximum, shortened to save space -->
-    <string name="max">max</string>
+    <string name="max">Max</string>
     <plurals name="max_dose_per_hour">
         <item quantity="one">Max %1$d / Std.</item>
         <item quantity="other">Max %1$d / %2$d Std.</item>
@@ -88,8 +88,8 @@
     <string name="notifications_description">Außerdem können für jedes Medikament Standardbenachrichtigungseinstellungen festgelegt werden und die Benachrichtigungseinstellungen für jede einzelne Dosis geändert werden.</string>
     <string name="notify_expiring_dose">Benachrichtigen, wenn eine Dosis abläuft</string>
     <string name="notification_sound">Ton bei Benachrichtigung abspielen</string>
-    <string name="show_day_dose_count">Auf der Verlaufsseite für dieses Medikament auch die Anzahl der in den letzten 24 Stunden eingenommenen Dosen anzeigen?</string>
-    <string name="override_global_notify_defaults">Für dieses Medikament benutzerdefinierte Standard-Benachrichtigungseinstellungen verwenden? (Die Benachrichtigungseinstellungen können für jede einzelne Dosis weiterhin geändert werden.)</string>
+    <string name="show_day_dose_count">Auf der Verlaufsseite für dieses Medikament auch die Anzahl der in den letzten 24 Stunden eingenommenen Dosen anzeigen</string>
+    <string name="override_global_notify_defaults">Für dieses Medikament benutzerdefinierte Standard-Benachrichtigungseinstellungen verwenden (die Benachrichtigungseinstellungen können für jede einzelne Dosis weiterhin geändert werden)</string>
     <string name="track_inventory">Dosisvorrat dieser Medikation im Blick behalten</string>
     <string name="reported_inventory">Dosen aktuell auf Vorrat</string>
     <string name="inventory_reported_at">Vorrat zuletzt angegeben: %1$s</string>

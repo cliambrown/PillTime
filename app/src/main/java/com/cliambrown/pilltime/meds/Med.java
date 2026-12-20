@@ -25,13 +25,13 @@ public class Med {
     private final Context context;
     private int id;
     private String name;
-    private int maxDose;
+    private double maxDose;
     private int doseHours;
     private String color;
     private boolean isInventoryTracked;
     private double reportedInventory;
     private long inventoryReportedAt;
-    private int defaultDoseCount;
+    private double defaultDoseCount;
     private boolean showDayDoseCount;
     private boolean overrideGlobalNotifyDefaults;
     private boolean notifyDefault;
@@ -47,9 +47,9 @@ public class Med {
     private double currentInventory;
 
     public Med(
-            int id, String name, int maxDose, int doseHours, String color,
+            int id, String name, double maxDose, int doseHours, String color,
             boolean isInventoryTracked, double reportedInventory, long inventoryReportedAt,
-            int defaultDoseCount, boolean showDayDoseCount, boolean overrideGlobalNotifyDefaults,
+            double defaultDoseCount, boolean showDayDoseCount, boolean overrideGlobalNotifyDefaults,
             boolean notifyDefault, boolean notifySoundDefault, boolean isArchived,
             Context context
     ) {
@@ -125,11 +125,11 @@ public class Med {
         this.name = name;
     }
 
-    public int getMaxDose() {
+    public double getMaxDose() {
         return maxDose;
     }
 
-    public void setMaxDose(int maxDose) {
+    public void setMaxDose(double maxDose) {
         this.maxDose = maxDose;
     }
 
@@ -140,8 +140,6 @@ public class Med {
     public void setDoseHours(int doseHours) {
         this.doseHours = doseHours;
     }
-
-    public long getDoseDurationInSeconds() { return doseHours * 60L * 60L; }
 
     public String getColor() {
         if (color == null) return "pink";
@@ -195,13 +193,13 @@ public class Med {
         this.reportedInventory = reportedInventory;
     }
 
-    public int getDefaultDoseCount() {
+    public double getDefaultDoseCount() {
         // defaultDoseCount may be zero for meds saved before v13
         // previous pre-filled dose count value was = maxDose
         return defaultDoseCount <= 0 ? maxDose : defaultDoseCount;
     }
 
-    public void setDefaultDoseCount(int defaultDoseCount) {
+    public void setDefaultDoseCount(double defaultDoseCount) {
         this.defaultDoseCount = defaultDoseCount;
     }
 

@@ -34,7 +34,7 @@
                 android:layout_marginEnd="12dp" />
 
             <TextView
-                android:id="@+id/tv_med_takenInPast"
+                android:id="@+id/tv_med_activeDoses"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="32dp"
