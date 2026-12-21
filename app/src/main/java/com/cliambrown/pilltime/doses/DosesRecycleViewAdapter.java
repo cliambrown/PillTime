@@ -88,7 +88,7 @@ public class DosesRecycleViewAdapter extends RecyclerView.Adapter<DosesRecycleVi
         holder.tv_rvDose_expiresAt.setText(Utils.buildTimeOnDateString(context, expiresAtUnix));
 
         holder.onTimesChanged();
-        holder.onMedColorChanged();
+        holder.applyMedColor();
 
         if (medActivity.isMultiSelectActive) {
             holder.btn_rvDose_more.setVisibility(View.GONE);
@@ -170,9 +170,10 @@ public class DosesRecycleViewAdapter extends RecyclerView.Adapter<DosesRecycleVi
                 return;
             case "times_changed":
                 holder.onTimesChanged();
+                holder.applyMedColor();
                 return;
             case "med_info_changed":
-                holder.onMedColorChanged();
+                holder.applyMedColor();
                 return;
             default:
         }
@@ -300,7 +301,7 @@ public class DosesRecycleViewAdapter extends RecyclerView.Adapter<DosesRecycleVi
             }
         }
 
-        public void onMedColorChanged() {
+        public void applyMedColor() {
             int textColor = Utils.getTextColor(med.getColor(), context);
             iv_rvDose_active.setColorFilter(textColor);
             if (med == null || dose == null || !dose.isActive()) {

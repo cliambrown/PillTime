@@ -4,12 +4,12 @@
     <string name="med_name">Naam</string>
     <string name="max">Max</string>
     <plurals name="max_dose_per_hour">
-        <item quantity="one">max %1$d / u</item>
-        <item quantity="other">max %1$d / %2$d u</item>
+        <item quantity="one">max %1$s / u</item>
+        <item quantity="other">max %1$s / %2$d u</item>
     </plurals>
     <plurals name="max_dose_per_day">
-        <item quantity="one">max %1$d / dag</item>
-        <item quantity="other">max %1$d / %2$d dagen</item>
+        <item quantity="one">max %1$s / dag</item>
+        <item quantity="other">max %1$s / %2$d dagen</item>
     </plurals>
     <string name="every">iedere</string>
     <string name="hour_or_day">uur of dag</string>

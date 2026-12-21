@@ -614,7 +614,7 @@ public class DbHelper extends SQLiteOpenHelper {
                     doseDbColMedId.name,
                     now
             );
-            selectionArgs = new String[]{ String.valueOf(med.getId()) };
+            selectionArgs = new String[]{String.valueOf(med.getId())};
             cursor = db.rawQuery(stmt, selectionArgs);
             if (cursor.moveToFirst()) {
                 int col_doseCount = cursor.getColumnIndex("dose_count");

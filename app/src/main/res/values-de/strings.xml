@@ -5,12 +5,12 @@
     <!-- "max" as in maximum, shortened to save space -->
     <string name="max">Max</string>
     <plurals name="max_dose_per_hour">
-        <item quantity="one">Max %1$d / Std.</item>
-        <item quantity="other">Max %1$d / %2$d Std.</item>
+        <item quantity="one">Max %1$s / Std.</item>
+        <item quantity="other">Max %1$s / %2$d Std.</item>
     </plurals>
     <plurals name="max_dose_per_day">
-        <item quantity="one">Max %1$d / Tag</item>
-        <item quantity="other">Max %1$d / %2$d Tage</item>
+        <item quantity="one">Max %1$s / Tag</item>
+        <item quantity="other">Max %1$s / %2$d Tage</item>
     </plurals>
     <string name="every">alle</string>
     <string name="hour_or_day">Stunde oder Tag</string>
@@ -158,11 +158,11 @@
     <string name="changelog_title">Was ist neu</string>
     <string name="info_link_title">Quellcode und weitere Informationen auf GitHub verfügbar</string>
     <string name="translation_link_title">Hilf mit diese App zu übersetzen</string>
-    <string name="welcome_dialog_title">Neue Funktionen</string>
+    <string name="update_dialog_title">Neue Funktionen</string>
     <string name="home">Start</string>
     <string name="archives">Archiv</string>
     <string name="help">Hilfe &amp; Info</string>
-    <string name="welcome_dialog_content">NEU: Medikamente können archiviert werden, um sie zu verstecken.\n\nNEU: Überprüfe die Berechtigungen um Benachrichtigungen pünktlich zu bekommen (anstatt 10 Minuten verspätet)!</string>
+    <string name="update_dialog_content">NEU: Für Dosen können individuelle Verfallsdaten festgelegt werden.</string>
     <string name="check_permissions">Überprüfe Berechtigungen</string>
     <string name="error">Fehler:</string>
     <string name="error_saving_to_database">Konnte die Datenbank nicht speichern</string>

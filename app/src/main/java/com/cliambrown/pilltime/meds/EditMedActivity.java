@@ -44,7 +44,9 @@ public class EditMedActivity extends SimpleMenuActivity {
     NumberPicker np_editMed_maxDose;
     NumberPicker np_editMed_doseHoursDays;
     AppCompatSpinner sp_editMed_daysHours;
-    NumberPicker np_editMed_defaultDoseCount;
+    ImageButton btn_editMed_minusDefaultDoseCount;
+    ImageButton btn_editMed_plusDefaultDoseCount;
+    EditText et_editMed_defaultDoseCount;
     SwitchCompat switch_editMed_trackInventory;
     SwitchCompat switch_editMed_showDayDoseCount;
     SwitchCompat switch_editMed_overrideGlobalNotifyDefaults;
@@ -52,7 +54,9 @@ public class EditMedActivity extends SimpleMenuActivity {
     TextView tv_editMed_notificationsDisabled;
     SwitchCompat switch_editMed_notifySoundDefault;
     LinearLayout ll_editMed_trackInventory;
-    NumberPicker np_editMed_currentInventory;
+    ImageButton btn_editMed_minusReportedInventory;
+    ImageButton btn_editMed_plusReportedInventory;
+    EditText et_editMed_reportedInventory;
     TextView tv_editMed_inventoryReportedAt;
     Flow flow_editMed_colors;
     ExtendedFloatingActionButton btn_editMed_save;
@@ -61,6 +65,7 @@ public class EditMedActivity extends SimpleMenuActivity {
     String[] colors;
     String selectedColor;
     List<ImageButton> colorButtons;
+    boolean isArchived;
 
     private final ActivityResultLauncher<String> requestPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
@@ -80,30 +85,53 @@ public class EditMedActivity extends SimpleMenuActivity {
         Intent intent = getIntent();
         medID = intent.getIntExtra("id", -1);
         mApp = (PillTimeApplication) this.getApplication();
+        colors = getResources().getStringArray(R.array.color_options);
+
         Med med = mApp.getMed(medID);
-        boolean isArchived;
+        if (med == null) {
+            med = new Med(medID, "", 1, 1,
+                    colors[new Random().nextInt(colors.length)], false,
+                    -1D, -1L, 1,
+                    false, false, false,
+                    false, false, EditMedActivity.this);
+            setTitle(getString(R.string.new_med));
+        } else {
+            setTitle(getString(R.string.edit_med_title, "\"" + med.getName() + "\""));
+        }
 
         cl_editMed_parent = findViewById(R.id.cl_editMed_parent);
         et_editMed_name = findViewById(R.id.et_editMed_name);
+        np_editMed_maxDose = findViewById(R.id.np_editMed_maxDose);
+        np_editMed_doseHoursDays = findViewById(R.id.np_editMed_doseHoursDays);
+        sp_editMed_daysHours = findViewById(R.id.sp_editMed_daysHours);
+        btn_editMed_minusDefaultDoseCount = findViewById(R.id.btn_editMed_minusDefaultDoseCount);
+        btn_editMed_plusDefaultDoseCount = findViewById(R.id.btn_editMed_plusDefaultDoseCount);
+        et_editMed_defaultDoseCount = findViewById(R.id.et_editMed_defaultDoseCount);
+        switch_editMed_trackInventory = findViewById(R.id.switch_editMed_trackInventory);
+        switch_editMed_showDayDoseCount = findViewById(R.id.switch_editMed_showDayDoseCount);
+        switch_editMed_overrideGlobalNotifyDefaults = findViewById(R.id.switch_editMed_overrideGlobalNotifyDefaults);
+        switch_editMed_notifyDefault = findViewById(R.id.switch_editMed_notifyDefault);
+        tv_editMed_notificationsDisabled = findViewById(R.id.tv_editMed_notificationsDisabled);
+        switch_editMed_notifySoundDefault = findViewById(R.id.switch_editMed_notifySoundDefault);
+        ll_editMed_trackInventory = findViewById(R.id.ll_editMed_trackInventory);
+        btn_editMed_minusReportedInventory = findViewById(R.id.btn_editMed_minusReportedInventory);
+        btn_editMed_plusReportedInventory = findViewById(R.id.btn_editMed_plusReportedInventory);
+        et_editMed_reportedInventory = findViewById(R.id.et_editMed_reportedInventory);
+        tv_editMed_inventoryReportedAt = findViewById(R.id.tv_editMed_inventoryReportedAt);
         flow_editMed_colors = findViewById(R.id.flow_editMed_colors);
         btn_editMed_save = findViewById(R.id.btn_editMed_save);
 
-        np_editMed_maxDose = findViewById(R.id.np_editMed_maxDose);
+        et_editMed_name.setText(med.getName());
+
+        np_editMed_maxDose.setValue(Math.round((float) med.getMaxDose()));
         np_editMed_maxDose.setMinValue(1);
         np_editMed_maxDose.setMaxValue(1000);
         np_editMed_maxDose.setWrapSelectorWheel(false);
 
-        np_editMed_defaultDoseCount = findViewById(R.id.np_editMed_defaultDoseCount);
-        np_editMed_defaultDoseCount.setMinValue(1);
-        np_editMed_defaultDoseCount.setMaxValue(1000);
-        np_editMed_defaultDoseCount.setWrapSelectorWheel(false);
-
-        np_editMed_doseHoursDays = findViewById(R.id.np_editMed_doseHoursDays);
         np_editMed_doseHoursDays.setMinValue(1);
         np_editMed_doseHoursDays.setMaxValue(100);
         np_editMed_doseHoursDays.setWrapSelectorWheel(false);
 
-        sp_editMed_daysHours = findViewById(R.id.sp_editMed_daysHours);
         // Create an ArrayAdapter using the string array and a default spinner layout.
         String[] spinnerItems = {getString(R.string.hours), getString(R.string.days)};
         ArrayAdapter<CharSequence> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, spinnerItems);
@@ -112,18 +140,43 @@ public class EditMedActivity extends SimpleMenuActivity {
         // Apply the adapter to the spinner.
         sp_editMed_daysHours.setAdapter(adapter);
 
-        switch_editMed_showDayDoseCount = findViewById(R.id.switch_editMed_showDayDoseCount);
+        if (med.getDoseHours() % 24 == 0) {
+            np_editMed_doseHoursDays.setValue(med.getDoseHours() / 24);
+            sp_editMed_daysHours.setSelection(1, false);
+        } else {
+            np_editMed_doseHoursDays.setValue(med.getDoseHours());
+        }
 
-        switch_editMed_overrideGlobalNotifyDefaults = findViewById(R.id.switch_editMed_overrideGlobalNotifyDefaults);
-        switch_editMed_notifyDefault = findViewById(R.id.switch_editMed_notifyDefault);
-        tv_editMed_notificationsDisabled = findViewById(R.id.tv_editMed_notificationsDisabled);
-        switch_editMed_notifySoundDefault = findViewById(R.id.switch_editMed_notifySoundDefault);
+        et_editMed_defaultDoseCount.setText(Utils.getStrFromDbl(med.getDefaultDoseCount()));
+        btn_editMed_minusDefaultDoseCount.setOnClickListener(
+                view -> incrementDefaultDoseCount(-1D)
+        );
+        btn_editMed_plusDefaultDoseCount.setOnClickListener(
+                view -> incrementDefaultDoseCount(1D)
+        );
+
+        switch_editMed_showDayDoseCount.setChecked(med.getShowDayDoseCount());
+
+        switch_editMed_overrideGlobalNotifyDefaults.setChecked(med.getOverrideGlobalNotifyDefaults());
+        switch_editMed_notifyDefault.setChecked(med.getNotifyDefault());
+        switch_editMed_notifyDefault.setVisibility(med.getOverrideGlobalNotifyDefaults() ? View.VISIBLE : View.GONE);
+        onNotifyDefaultChanged(switch_editMed_overrideGlobalNotifyDefaults.isChecked() && switch_editMed_notifyDefault.isChecked());
+        switch_editMed_notifySoundDefault.setChecked(med.getNotifySoundDefault());
+        switch_editMed_notifySoundDefault.setVisibility(
+                (med.getOverrideGlobalNotifyDefaults()
+                        && med.getNotifyDefault())
+                        ? View.VISIBLE
+                        : View.GONE
+        );
+
+        requestNotificationPermission(switch_editMed_notifyDefault.isChecked());
 
         switch_editMed_overrideGlobalNotifyDefaults.setOnCheckedChangeListener((compoundButton, isChecked) -> {
             switch_editMed_notifyDefault.setVisibility(isChecked ? View.VISIBLE : View.GONE);
             switch_editMed_notifySoundDefault.setVisibility((isChecked && switch_editMed_notifyDefault.isChecked()) ? View.VISIBLE : View.GONE);
             onNotifyDefaultChanged(isChecked && switch_editMed_notifyDefault.isChecked());
         });
+
         switch_editMed_notifyDefault.setOnCheckedChangeListener((compoundButton, isChecked) -> {
             requestNotificationPermission(isChecked);
             mApp.requestExactAlarmPermission(this);
@@ -132,86 +185,46 @@ public class EditMedActivity extends SimpleMenuActivity {
             if (isChecked) mApp.recordEnabledNotifications();
         });
 
-        np_editMed_currentInventory = findViewById(R.id.np_editMed_currentInventory);
-        np_editMed_currentInventory.setMinValue(0);
-        np_editMed_currentInventory.setMaxValue(1000);
-        np_editMed_currentInventory.setWrapSelectorWheel(false);
+        if (med.getReportedInventory() > 0) {
+            et_editMed_reportedInventory.setText(Utils.getStrFromDbl(med.getReportedInventory()));
+        }
 
-        tv_editMed_inventoryReportedAt = findViewById(R.id.tv_editMed_inventoryReportedAt);
-        ll_editMed_trackInventory = findViewById(R.id.ll_editMed_trackInventory);
-        switch_editMed_trackInventory = findViewById(R.id.switch_editMed_trackInventory);
+        btn_editMed_minusReportedInventory.setOnClickListener(
+                view -> incrementReportedInventory(-1D)
+        );
+        btn_editMed_plusReportedInventory.setOnClickListener(
+                view -> incrementReportedInventory(1D)
+        );
+
+        if (med.getIsInventoryTracked()) {
+            switch_editMed_trackInventory.setChecked(true);
+            ll_editMed_trackInventory.setVisibility(View.VISIBLE);
+            if (med.getInventoryReportedAt() > 0) {
+                tv_editMed_inventoryReportedAt.setVisibility(View.VISIBLE);
+                List<List<ParcelableSpan>> spansList = new ArrayList<>();
+                List<ParcelableSpan> spans = new ArrayList<>();
+                spans.add(new StyleSpan(Typeface.BOLD));
+                spansList.add(spans);
+                String unformatted = getString(R.string.inventory_reported_at);
+                String timeSpanString = Utils.getRelativeTimeSpanString(this, med.getInventoryReportedAt(), true);
+                tv_editMed_inventoryReportedAt.setText(Utils.styleString(unformatted, spansList, timeSpanString));
+            } else {
+                tv_editMed_inventoryReportedAt.setVisibility(View.GONE);
+            }
+        } else {
+            switch_editMed_trackInventory.setChecked(false);
+            ll_editMed_trackInventory.setVisibility(View.GONE);
+            tv_editMed_inventoryReportedAt.setVisibility(View.GONE);
+        }
 
         switch_editMed_trackInventory.setOnCheckedChangeListener((compoundButton, isChecked) -> {
             ll_editMed_trackInventory.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-            tv_editMed_inventoryReportedAt.setVisibility(
-                    isChecked && med != null && med.getInventoryReportedAt() > 0
-                            ? View.VISIBLE
-                            : View.GONE
-            );
         });
 
-        colors = getResources().getStringArray(R.array.color_options);
-
-        if (med != null) {
-            et_editMed_name.setText(med.getName());
-            np_editMed_maxDose.setValue(Math.round((float) med.getMaxDose()));
-            if (med.getDoseHours() % 24 == 0) {
-                np_editMed_doseHoursDays.setValue(med.getDoseHours() / 24);
-                sp_editMed_daysHours.setSelection(1, false);
-            } else {
-                np_editMed_doseHoursDays.setValue(med.getDoseHours());
-            }
-            np_editMed_defaultDoseCount.setValue(med.getDefaultDoseCount());
-            switch_editMed_showDayDoseCount.setChecked(med.getShowDayDoseCount());
-
-            switch_editMed_overrideGlobalNotifyDefaults.setChecked(med.getOverrideGlobalNotifyDefaults());
-            switch_editMed_notifyDefault.setChecked(med.getNotifyDefault());
-            switch_editMed_notifyDefault.setVisibility(med.getOverrideGlobalNotifyDefaults() ? View.VISIBLE : View.GONE);
-            onNotifyDefaultChanged(switch_editMed_overrideGlobalNotifyDefaults.isChecked() && switch_editMed_notifyDefault.isChecked());
-            switch_editMed_notifySoundDefault.setChecked(med.getNotifySoundDefault());
-            switch_editMed_notifySoundDefault.setVisibility(
-                    (med.getOverrideGlobalNotifyDefaults()
-                    && med.getNotifyDefault())
-                            ? View.VISIBLE
-                            : View.GONE
-            );
-
-            if (med.getIsInventoryTracked()) {
-                switch_editMed_trackInventory.setChecked(true);
-                ll_editMed_trackInventory.setVisibility(View.VISIBLE);
-                np_editMed_currentInventory.setValue((int) med.getCurrentInventory());
-                if (med.getInventoryReportedAt() > 0) {
-                    tv_editMed_inventoryReportedAt.setVisibility(View.VISIBLE);
-                    List<List<ParcelableSpan>> spansList = new ArrayList<>();
-                    List<ParcelableSpan> spans = new ArrayList<>();
-                    spans.add(new StyleSpan(Typeface.BOLD));
-                    spansList.add(spans);
-                    String unformatted = getString(R.string.inventory_reported_at);
-                    String timeSpanString = Utils.getRelativeTimeSpanString(this, med.getInventoryReportedAt(), true);
-                    tv_editMed_inventoryReportedAt.setText(Utils.styleString(unformatted, spansList, timeSpanString));
-                } else {
-                    tv_editMed_inventoryReportedAt.setVisibility(View.GONE);
-                }
-            } else {
-                switch_editMed_trackInventory.setChecked(false);
-                ll_editMed_trackInventory.setVisibility(View.GONE);
-                tv_editMed_inventoryReportedAt.setVisibility(View.GONE);
-            }
-            setTitle(getString(R.string.edit_med_title, "\"" + med.getName() + "\""));
-            selectedColor = med.getColor();
-            isArchived = med.isArchived();
-        } else {
-            isArchived = false;
-            ll_editMed_trackInventory.setVisibility(View.GONE);
-            tv_editMed_inventoryReportedAt.setVisibility(View.GONE);
-            int rnd = new Random().nextInt(colors.length);
-            selectedColor = colors[rnd];
-            setTitle(getString(R.string.new_med));
-        }
+        selectedColor = med.getColor();
+        isArchived = med.isArchived();
 
         btn_editMed_save.setBackgroundColor(Utils.getTextColor(selectedColor, EditMedActivity.this));
-
-        requestNotificationPermission(switch_editMed_notifyDefault.isChecked());
 
         colorButtons = new ArrayList<>();
         ImageButton imageButton;
@@ -263,7 +276,7 @@ public class EditMedActivity extends SimpleMenuActivity {
                 int doseHours = np_editMed_doseHoursDays.getValue();
                 boolean isDays = sp_editMed_daysHours.getSelectedItemPosition() == 1;
                 if (isDays) doseHours *= 24;
-                int defaultDoseCount = np_editMed_defaultDoseCount.getValue();
+                double defaultDoseCount = Double.parseDouble(et_editMed_defaultDoseCount.getText().toString());
                 boolean showDayDoseCount = switch_editMed_showDayDoseCount.isChecked();
                 boolean overrideGlobalNotifyDefaults = switch_editMed_overrideGlobalNotifyDefaults.isChecked();
                 boolean notifyDefault = switch_editMed_notifyDefault.isChecked();
@@ -272,7 +285,7 @@ public class EditMedActivity extends SimpleMenuActivity {
                 double reportedInventory = -1d;
                 long inventoryReportedAt = -1L;
                 if (isInventoryTracked) {
-                    reportedInventory = np_editMed_currentInventory.getValue();
+                    reportedInventory = Double.parseDouble(et_editMed_reportedInventory.getText().toString());
                     Calendar calendar = Calendar.getInstance();
                     inventoryReportedAt = calendar.getTimeInMillis() / 1000;
                 }
@@ -298,6 +311,30 @@ public class EditMedActivity extends SimpleMenuActivity {
     protected void onResume() {
         super.onResume();
         onNotifyDefaultChanged(switch_editMed_overrideGlobalNotifyDefaults.isChecked() && switch_editMed_notifyDefault.isChecked());
+    }
+
+    private void incrementDefaultDoseCount(double changeBy) {
+        double defaultDoseCount = 0D;
+        try {
+            defaultDoseCount = Double.parseDouble(et_editMed_defaultDoseCount.getText().toString());
+        } catch (Exception e) {
+            // Do nothing
+        }
+        defaultDoseCount = defaultDoseCount + changeBy;
+        if (defaultDoseCount < 0D) defaultDoseCount = 0D;
+        et_editMed_defaultDoseCount.setText(Utils.getStrFromDbl(defaultDoseCount));
+    }
+
+    private void incrementReportedInventory(double changeBy) {
+        double defaultDoseCount = 0D;
+        try {
+            defaultDoseCount = Double.parseDouble(et_editMed_reportedInventory.getText().toString());
+        } catch (Exception e) {
+            // Do nothing
+        }
+        defaultDoseCount = defaultDoseCount + changeBy;
+        if (defaultDoseCount < 0D) defaultDoseCount = 0D;
+        et_editMed_reportedInventory.setText(Utils.getStrFromDbl(defaultDoseCount));
     }
 
     private void requestNotificationPermission(boolean notifyDefault) {

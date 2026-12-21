@@ -374,9 +374,7 @@ public class PillTimeApplication extends Application {
             return false;
         }
         dose.setId(insertID);
-
         med.updateTimes(dbHelper);
-
         dose.updateTimes(med);
         scheduleNotification(med, dose);
         med.addDose(dose);

@@ -127,7 +127,7 @@
                     android:contentDescription="@string/decrease_amount"/>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/et_editMed_defaultDoseCount"
+                    android:id="@+id/til_editMed_defaultDoseCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -139,7 +139,7 @@
                     android:background="@android:color/transparent">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/et_editMed_count"
+                        android:id="@+id/et_editMed_defaultDoseCount"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingTop="8dp"
@@ -152,7 +152,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <ImageButton
-                    android:id="@+id/btn_editMed_plusCount"
+                    android:id="@+id/btn_editMed_plusDefaultDoseCount"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_weight="0"
@@ -244,60 +244,30 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/switch_editMed_notifySoundDefault" />
 
-<!--            <LinearLayout-->
-<!--                android:id="@+id/ll_editMed_trackInventory"-->
-<!--                android:layout_width="0dp"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:layout_marginStart="16dp"-->
-<!--                android:layout_marginTop="4dp"-->
-<!--                android:layout_marginEnd="4dp"-->
-<!--                android:orientation="horizontal"-->
-<!--                app:layout_constraintStart_toStartOf="parent"-->
-<!--                app:layout_constraintEnd_toEndOf="parent"-->
-<!--                app:layout_constraintTop_toBottomOf="@id/switch_editMed_trackInventory"-->
-<!--                android:gravity="center_vertical"-->
-<!--                android:visibility="visible" >-->
-
-<!--                <NumberPicker-->
-<!--                    android:id="@+id/np_editMed_currentInventory"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:layout_marginStart="4dp"-->
-<!--                    android:layout_marginEnd="4dp" />-->
-
-<!--                <TextView-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="@string/reported_inventory"-->
-<!--                    android:labelFor="@id/np_editMed_currentInventory"-->
-<!--                    android:textColor="?attr/colorPrimary" />-->
-
-<!--            </LinearLayout>-->
-
             <LinearLayout
                 android:id="@+id/ll_editMed_trackInventory"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginStart="32dp"
+                android:layout_marginStart="48dp"
                 android:layout_marginEnd="4dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/switch_editMed_trackInventory"
-                >
+                android:visibility="gone">
 
                 <TextView
                     android:id="@+id/tv_editMed_reportedInventoryLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="@string/default_doses"
+                    android:text="@string/reported_inventory"
                     android:labelFor="@id/et_editMed_reportedInventory"
                     android:textColor="?attr/colorPrimary"/>
 
                 <LinearLayout
                     android:id="@+id/ll_editMed_reportedInventory"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:layout_marginTop="8dp"
@@ -353,11 +323,8 @@
                     android:id="@+id/tv_editMed_inventoryReportedAt"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/ll_editMed_trackInventory"
                     android:textColor="?attr/lightText"
                     android:text="@string/inventory_reported_at"
                     android:visibility="visible"/>

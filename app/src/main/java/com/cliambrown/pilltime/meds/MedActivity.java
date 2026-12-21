@@ -163,11 +163,7 @@ public class MedActivity extends AppCompatActivity {
         onMedInfoChanged();
 
         getDoses();
-        med.updateTimes(mApp.getDbHelper());
-        onMedTimesChanged();
-        for (Dose dose: doses) {
-            dose.updateTimes(med);
-        }
+        updateAllTimes(false);
         mAdapter.setDoses(doses);
 
         // As of Android 14, registerReceiver now requires a flag (RECEIVER_EXPORTED or _NOT_).
@@ -366,10 +362,15 @@ public class MedActivity extends AppCompatActivity {
     }
 
     public void updateAllTimes() {
+        updateAllTimes(true);
+    }
+
+    public void updateAllTimes(boolean notifyItemChanged) {
+        med.updateTimes(mApp.getDbHelper());
         onMedTimesChanged();
         for (int i=0; i<doses.size(); ++i) {
             doses.get(i).updateTimes(med);
-            mAdapter.notifyItemChanged(i, "times_changed");
+            if (notifyItemChanged) mAdapter.notifyItemChanged(i, "times_changed");
         }
     }
 
@@ -382,7 +383,7 @@ public class MedActivity extends AppCompatActivity {
                 handler.post(MedActivity.this::updateAllTimes);
             }
         };
-        timer.schedule(doAsynchronousTask, 60000, 60000); // once every minute
+        timer.schedule(doAsynchronousTask, 30000, 30000); // once every minute
     }
 
     public void activateMultiSelect(int doseID) {

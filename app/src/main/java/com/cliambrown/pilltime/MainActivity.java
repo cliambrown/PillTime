@@ -8,12 +8,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -125,11 +123,32 @@ public class MainActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
 
-        boolean showWelcomeDialog = prefs.getBoolean("show_v22_dialog", true);
-        if (showWelcomeDialog) {
+        boolean showNewUserDialog = prefs.getBoolean("is_new_user", true)
+                && prefs.getBoolean("show_v26_dialog", true)
+                && prefs.getBoolean("show_v22_dialog", true)
+                && prefs.getBoolean("show_v21_dialog", true)
+                && prefs.getBoolean("show_v20_dialog", true)
+                && prefs.getBoolean("show_v19_dialog", true)
+                && prefs.getBoolean("show_v18_dialog", true)
+                && prefs.getBoolean("show_v14_dialog", true)
+                && prefs.getBoolean("show_v13_dialog", true)
+                && prefs.getBoolean("show_dev_decree_dialog", true);
+
+        if (showNewUserDialog) {
             FragmentManager fragmentManager = getSupportFragmentManager();
-            new welcomeDialogFragment().show(fragmentManager, "WELCOME_DIALOG");
+            new newUserDialogFragment().show(fragmentManager, "NEW_USER_DIALOG");
+        } else {
+            boolean showUpdateDialog = prefs.getBoolean("show_v26_dialog", true);
+            if (showUpdateDialog) {
+                FragmentManager fragmentManager = getSupportFragmentManager();
+                new updateDialogFragment().show(fragmentManager, "UPDATE_DIALOG");
+            }
         }
+
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putBoolean("is_new_user", false);
+        editor.putBoolean("show_v26_dialog", false);
+        editor.apply();
     }
 
     @SuppressLint({"UnspecifiedRegisterReceiverFlag", "NotifyDataSetChanged"})
@@ -263,31 +282,33 @@ public class MainActivity extends AppCompatActivity {
                 handler.post(() -> updateTimes());
             }
         };
-        timer.schedule(doAsynchronousTask, 60000, 60000); // once every minute
+        timer.schedule(doAsynchronousTask, 30000, 30000); // once every half-minute
     }
 
-    public static class welcomeDialogFragment extends DialogFragment {
+    public static class updateDialogFragment extends DialogFragment {
         @NonNull
         @Override
         public Dialog onCreateDialog(Bundle savedInstanceState) {
             AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-            builder.setTitle(R.string.welcome_dialog_title)
-                    .setMessage(R.string.welcome_dialog_content)
+            builder.setTitle(R.string.update_dialog_title)
+                    .setMessage(R.string.update_dialog_content)
                     .setNegativeButton(R.string.close, (dialog, id) -> {
                         dialog.cancel();
-                        SharedPreferences.Editor editor = prefs.edit();
-                        editor.putBoolean("show_v22_dialog", false);
-                        editor.apply();
                     });
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                builder.setPositiveButton(R.string.check_permissions, (dialog, id) -> {
-                        Intent intent = new Intent();
-                        intent.setAction(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
-                        intent.setData(Uri.parse("package:" + requireActivity().getPackageName()));
-                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(intent);
+            return builder.create();
+        }
+    }
+
+    public static class newUserDialogFragment extends DialogFragment {
+        @NonNull
+        @Override
+        public Dialog onCreateDialog(Bundle savedInstanceState) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+            builder.setTitle(R.string.new_user_dialog_title)
+                    .setMessage(R.string.new_user_dialog_content)
+                    .setNegativeButton(R.string.close, (dialog, id) -> {
+                        dialog.cancel();
                     });
-            }
             return builder.create();
         }
     }

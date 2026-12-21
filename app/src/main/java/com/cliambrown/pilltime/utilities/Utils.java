@@ -25,7 +25,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,18 +34,10 @@ import java.util.Objects;
 public class Utils {
 
     public static String getStrFromDbl(double val) {
-        NumberFormat nf = new DecimalFormat("##.###");
+        NumberFormat nf = NumberFormat.getInstance();
+        nf.setMaximumFractionDigits(3);
+        nf.setMinimumFractionDigits(0);
         return nf.format(val);
-    }
-
-    public static int oneOrNotOne(double val) {
-        if (val == 1.000D) return 1;
-        int rounded = (int) Math.round(val);
-        if (rounded == 1) {
-            if (val < 1.0D) return 0;
-            return 2;
-        }
-        return rounded;
     }
 
     public static String buildTimeOnDateString(Context context, long unixTime) {
@@ -191,16 +182,12 @@ public class Utils {
     }
 
     public static String buildMaxDosePerHourString(Context context, double maxDose, int doseHours) {
-        String maxDosePerHour;
+        int stringId = R.plurals.max_dose_per_hour;
         if (doseHours % 24 == 0) {
-            int doseDays = Math.round((float) doseHours / 24);
-            maxDosePerHour = context.getResources().getQuantityString(R.plurals.max_dose_per_day, doseDays, maxDose,
-                    doseDays);
-        } else {
-            maxDosePerHour = context.getResources().getQuantityString(R.plurals.max_dose_per_hour, doseHours, maxDose,
-                    doseHours);
+            stringId = R.plurals.max_dose_per_day;
+            doseHours = doseHours / 24;
         }
-        return maxDosePerHour;
+        return context.getResources().getQuantityString(stringId, doseHours, getStrFromDbl(maxDose), doseHours);
     }
 
     public static class BottomOffsetDecoration extends RecyclerView.ItemDecoration {

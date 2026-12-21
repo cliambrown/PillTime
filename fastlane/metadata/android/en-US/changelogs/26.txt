@@ -1,0 +1,2 @@
+- Doses can have custom expiry times
+- Minor bug fixes and performance improvements

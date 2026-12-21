@@ -39,7 +39,8 @@ import java.util.TimeZone;
 
 public class EditDoseActivity extends SimpleMenuActivity {
 
-    ImageButton btn_editDose_minusCount, btn_editDose_plusCount;
+    ImageButton btn_editDose_minusCount;
+    ImageButton btn_editDose_plusCount;
     EditText et_editDose_count;
     TextView tv_editDose_takenAtTime;
     TextView tv_editDose_takenAtDate;
@@ -129,16 +130,7 @@ public class EditDoseActivity extends SimpleMenuActivity {
             }
             setTitle(getString(R.string.edit_dose_title,  "\"" + med.getName() + "\""));
             selectedDatetime.setTimeInMillis(dose.getTakenAt() * 1000L);
-            if (dose.getHours() > 0) {
-                if (dose.getHours()  % 24 == 0) {
-                    np_editDose_hoursDays.setValue(dose.getHours() / 24);
-                    sp_editDose_daysHours.setSelection(1, false);
-                } else {
-                    np_editDose_hoursDays.setValue(dose.getHours());
-                }
-            } else {
-                np_editDose_hoursDays.setValue(med.getDoseHours());
-            }
+
         } else {
             long now = System.currentTimeMillis() / 1000L;
             dose = new Dose(doseID, medID, med.getDefaultDoseCount(), now,
@@ -147,12 +139,17 @@ public class EditDoseActivity extends SimpleMenuActivity {
                     -1,
                     EditDoseActivity.this);
             setTitle(getString(R.string.new_dose_title, "\"" + med.getName() + "\""));
-            np_editDose_hoursDays.setValue(med.getDoseHours());
         }
 
         et_editDose_count.setText(Utils.getStrFromDbl(dose.getCount()));
+        btn_editDose_minusCount.setOnClickListener(view -> incrementCount(-1D));
+        btn_editDose_plusCount.setOnClickListener(view -> incrementCount(1D));
+
         onTimeChanged();
         onDateChanged();
+
+        tv_editDose_takenAtTime.setOnClickListener(this::showTimePickerDialog);
+        tv_editDose_takenAtDate.setOnClickListener(this::showDatePickerDialog);
 
         switch_editDose_notify.setChecked(dose.getNotify());
         switch_editDose_notifySound.setChecked(dose.getNotifySound());
@@ -171,17 +168,18 @@ public class EditDoseActivity extends SimpleMenuActivity {
 
         switch_editDose_useMedDoseHours.setChecked(dose.getHours() < 0);
         ll_editDose_hours.setVisibility(switch_editDose_useMedDoseHours.isChecked() ? View.GONE : View.VISIBLE);
+
+        int doseHours = dose.getHours() < 0 ? med.getDoseHours() : dose.getHours();
+        if (doseHours  % 24 == 0) {
+            np_editDose_hoursDays.setValue(doseHours / 24);
+            sp_editDose_daysHours.setSelection(1, false);
+        } else {
+            np_editDose_hoursDays.setValue(doseHours);
+        }
+
         switch_editDose_useMedDoseHours.setOnCheckedChangeListener((compoundButton, isChecked) -> {
             ll_editDose_hours.setVisibility(isChecked ? View.GONE : View.VISIBLE);
         });
-
-        btn_editDose_minusCount.setOnClickListener(view -> incrementCount(-1D));
-
-        btn_editDose_plusCount.setOnClickListener(view -> incrementCount(1D));
-
-        tv_editDose_takenAtTime.setOnClickListener(this::showTimePickerDialog);
-
-        tv_editDose_takenAtDate.setOnClickListener(this::showDatePickerDialog);
 
         btn_editDose_save.setOnClickListener(view -> {
 
