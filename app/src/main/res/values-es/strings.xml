@@ -101,8 +101,6 @@
     <string name="edit_med_title">Editar %1$s</string>
     <string name="dose_history">Histórico de dosis</string>
     <string name="amount_taken">Cantidad Tomada</string>
-    <string name="decrease_amount_taken">Reducir cantidad tomada</string>
-    <string name="increase_amount_taken">Aumentar cantidad tomada</string>
     <string name="new_dose">Nueva Dosis</string>
     <string name="new_dose_title">Nueva dosis de %1$s</string>
     <string name="dose_taken_at">Tomada a las</string>

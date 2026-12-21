@@ -29,8 +29,6 @@
     <string name="dose_history">Dosis geschiedenis</string>
     <string name="med">Medicijn</string>
     <string name="amount_taken">Hoeveelheid genomen</string>
-    <string name="decrease_amount_taken">Verminder hoeveelheid genomen</string>
-    <string name="increase_amount_taken">Verhoog hoeveelheid genomen</string>
     <string name="new_dose">Nieuwe dosis</string>
     <string name="new_dose_title">Nieuwe %1$s dosis</string>
     <string name="dose_taken_at">Genomen op</string>

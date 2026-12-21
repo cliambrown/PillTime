@@ -32,8 +32,6 @@
     <string name="dose_history">Dosisverlauf</string>
     <string name="med">Medikation</string>
     <string name="amount_taken">Menge eingenommen</string>
-    <string name="decrease_amount_taken">Die Einnahmemenge verringern</string>
-    <string name="increase_amount_taken">Die Einnahmemenge erhöhen</string>
     <string name="new_dose">Neue Dosis</string>
     <string name="new_dose_title">Neue %1$s-Dosis</string>
     <string name="dose_taken_at">Eingenommen um</string>
