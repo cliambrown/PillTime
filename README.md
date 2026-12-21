@@ -33,12 +33,26 @@
 
 Made by [C. Liam Brown](https://cliambrown.com) with notable contributions from [@mrmaffen](https://github.com/mrmaffen).
 
+## Other Features
+
+- Input custom dose amounts to record partial or extra doses
+- Full control over notifications: global defaults, defaults per med, and adjustable options for every dose
+- Set dose expiry times per med or for individual doses
+- Long-press buttons to quickly add doses with specified defaults
+- Archive meds to hide them from the main page
+- Fully offline — no internet connection required, and no data leaves your device
+- Import and export your data in convenient JSON format
+- Easily clear some or all data at any time
+
 ## Translations
 
 Contribute to translating this app on Weblate: [hosted.weblate.org/engage/pilltime](https://hosted.weblate.org/engage/pilltime)
 
-- Thanks to @Robangsan for Spanish translations
-- Thanks to @the.yourdoom for Dutch translations
+💚 Thanks to:
+- @Robangsan for Spanish translations
+- @the.yourdoom for Dutch translations
+- @mrmaffen for German translations
+- @ArkaKhorchidian for French translations
 
 ## Disclaimer
 
@@ -48,9 +62,11 @@ This is a simple app made for personal use. It cannot be relied upon for any hea
 
 This app is not appropriate for meds that need to be taken regularly on a set schedule. It was built to track meds that may be taken when needed, but in limited amounts.
 
-## Privacy & Permissions
+## Privacy
 
 This app does not contain any ads or trackers. It does not ever connect to the internet. Users can export, import, or delete their data at any time from within the app.
+
+The app can optionally be given the "Exact Alarm" Android permission in order to provide notifications precisely when doses expire.
 
 The full privacy policy is available <a href="https://github.com/cliambrown/PillTime/blob/main/PRIVACY.md">here</a>.
 
