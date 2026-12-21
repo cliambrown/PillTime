@@ -42,8 +42,6 @@
     <string name="dose_history">Historique des doses</string>
     <string name="med">Médicament</string>
     <string name="amount_taken">Quantité prise</string>
-    <string name="decrease_amount_taken">Réduire la quantité prise</string>
-    <string name="increase_amount_taken">Augmenter la quantité prise</string>
     <string name="new_dose">Nouvelle Dose</string>
     <string name="new_dose_title">Nouvelle dose de %1$s</string>
     <string name="dose_taken_at">Prise à</string>
