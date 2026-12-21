@@ -25,7 +25,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +34,9 @@ import java.util.Objects;
 public class Utils {
 
     public static String getStrFromDbl(double val) {
-        NumberFormat nf = new DecimalFormat("##.###");
+        NumberFormat nf = NumberFormat.getInstance();
+        nf.setMaximumFractionDigits(3);
+        nf.setMinimumFractionDigits(0);
         return nf.format(val);
     }
 
@@ -138,17 +139,9 @@ public class Utils {
         return stringBuilder.toString();
     }
 
-    public static SpannableString buildTakenInPastString(Context context, @AttrRes int colorAttrResId, double takenAmount, int doseHours) {
-        String takenInPastRaw;
-        if (doseHours % 24 == 0) {
-            doseHours /= 24;
-            takenInPastRaw = context.getResources().getQuantityString(R.plurals.taken_in_past_days, doseHours);
-        } else {
-            takenInPastRaw = context.getResources().getQuantityString(R.plurals.taken_in_past_hours, doseHours);
-        }
-
-        String takenAmountString = Utils.getStrFromDbl(takenAmount);
-
+    public static SpannableString buildActiveDosesString(Context context, @AttrRes int colorAttrResId, double activeDoseCount, int doseHours) {
+        String activeDosesRaw = context.getResources().getQuantityString(R.plurals.active_doses, (int) activeDoseCount);
+        String activeDoseCountString = Utils.getStrFromDbl(activeDoseCount);
         List<List<ParcelableSpan>> spansList = new ArrayList<>();
         List<ParcelableSpan> spans = new ArrayList<>();
         spans.add(new RelativeSizeSpan(1.5f));
@@ -156,7 +149,7 @@ public class Utils {
         spans.add(new ForegroundColorSpan(color));
         spans.add(new StyleSpan(Typeface.BOLD));
         spansList.add(spans);
-        return styleString(takenInPastRaw, spansList, takenAmountString, doseHours);
+        return styleString(activeDosesRaw, spansList, activeDoseCountString, doseHours);
     }
 
     /**
@@ -188,17 +181,13 @@ public class Utils {
         return spannableString;
     }
 
-    public static String buildMaxDosePerHourString(Context context, int maxDose, int doseHours) {
-        String maxDosePerHour;
+    public static String buildMaxDosePerHourString(Context context, double maxDose, int doseHours) {
+        int stringId = R.plurals.max_dose_per_hour;
         if (doseHours % 24 == 0) {
-            int doseDays = doseHours / 24;
-            maxDosePerHour = context.getResources().getQuantityString(R.plurals.max_dose_per_day, doseDays, maxDose,
-                    doseDays);
-        } else {
-            maxDosePerHour = context.getResources().getQuantityString(R.plurals.max_dose_per_hour, doseHours, maxDose,
-                    doseHours);
+            stringId = R.plurals.max_dose_per_day;
+            doseHours = doseHours / 24;
         }
-        return maxDosePerHour;
+        return context.getResources().getQuantityString(stringId, doseHours, getStrFromDbl(maxDose), doseHours);
     }
 
     public static class BottomOffsetDecoration extends RecyclerView.ItemDecoration {

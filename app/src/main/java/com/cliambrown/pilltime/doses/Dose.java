@@ -16,19 +16,21 @@ public class Dose {
     private final long takenAt; // Unix time (s)
     private boolean notify;
     private final boolean notifySound;
+    private final int hours;
     private Context context;
     boolean isActive;
     private long expiresAt; // Unix time (s)
     String takenAtTimeAgo;
     String expiresAtTimeAgo;
 
-    public Dose(int id, int medID, double count, long takenAt, boolean notify, boolean notifySound, Context context) {
+    public Dose(int id, int medID, double count, long takenAt, boolean notify, boolean notifySound, int hours, Context context) {
         this.id = id;
         this.medID = medID;
         this.count = count;
         this.takenAt = takenAt;
         this.notify = notify;
         this.notifySound = notifySound;
+        this.hours = hours;
         this.context = context;
     }
 
@@ -42,6 +44,7 @@ public class Dose {
                 ", takenAt=" + takenAt +
                 ", notify=" + notify +
                 ", notifySound=" + notifySound +
+                ", hours=" + hours +
                 '}';
     }
 
@@ -51,6 +54,8 @@ public class Dose {
         if (this.getCount() <= 0)
             throw new InvalidDoseException(context.getString(R.string.invalid_dose_count));
         if (this.getTakenAt() <= 0)
+            throw new InvalidDoseException(context.getString(R.string.invalid_dose_datetime));
+        if (this.getHours() < 1 && this.getHours() != -1)
             throw new InvalidDoseException(context.getString(R.string.invalid_dose_hours));
     }
 
@@ -76,18 +81,6 @@ public class Dose {
         return takenAt;
     }
 
-    public Context getContext() {
-        return context;
-    }
-
-    public void setContext(Context context) {
-        this.context = context;
-    }
-
-    public boolean isActive() {
-        return isActive;
-    }
-
     public boolean getNotify() {
         return notify;
     }
@@ -98,6 +91,20 @@ public class Dose {
 
     public boolean getNotifySound() {
         return notifySound;
+    }
+
+    public int getHours() { return hours; }
+
+    public Context getContext() {
+        return context;
+    }
+
+    public void setContext(Context context) {
+        this.context = context;
+    }
+
+    public boolean isActive() {
+        return isActive;
     }
 
     public String getTakenAtTimeAgo() {
@@ -117,10 +124,10 @@ public class Dose {
     }
 
     public void updateTimes(Med med) {
-        expiresAt = takenAt + med.getDoseDurationInSeconds();
+        this.expiresAt = takenAt + Math.round((hours < 0 ? med.getDoseHours() : hours) * 60L * 60L);
         long now = System.currentTimeMillis() / 1000L;
-        isActive = (takenAt <= now && expiresAt > now);
-        takenAtTimeAgo = Utils.getRelativeTimeSpanString(context, takenAt, true);
-        expiresAtTimeAgo = Utils.getRelativeTimeSpanString(context, expiresAt, false);
+        this.isActive = (takenAt <= now && expiresAt > now);
+        this.takenAtTimeAgo = Utils.getRelativeTimeSpanString(context, takenAt, true);
+        this.expiresAtTimeAgo = Utils.getRelativeTimeSpanString(context, expiresAt, false);
     }
 }

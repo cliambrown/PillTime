@@ -13,14 +13,14 @@
     <string name="unarchive">Désarchiver</string>
     <string name="med_name">Nom</string>
     <!-- "max" as in maximum, shortened to save space -->
-    <string name="max">max</string>
+    <string name="max">Max</string>
     <plurals name="max_dose_per_hour" tools:ignore="MissingQuantity">
-        <item quantity="one">max %1$d / h</item>
-        <item quantity="other">max %1$d / %2$d h</item>
+        <item quantity="one">max %1$s / h</item>
+        <item quantity="other">max %1$s / %2$d h</item>
     </plurals>
     <plurals name="max_dose_per_day" tools:ignore="MissingQuantity">
-        <item quantity="one">max %1$d / jour</item>
-        <item quantity="other">max %1$d / %2$d jours</item>
+        <item quantity="one">max %1$s / jour</item>
+        <item quantity="other">max %1$s / %2$d jours</item>
     </plurals>
     <string name="every">chaque</string>
     <string name="hour_or_day">heure ou jour</string>
@@ -103,9 +103,9 @@
     <string name="notifications_description">Vous pouvez également définir des préférences de notification par défaut pour chaque médicament, et modifier les paramètres de notification pour chaque dose.</string>
     <string name="notify_expiring_dose">Afficher une notification lorsqu\'une dose s\'expire</string>
     <string name="notification_sound">Émettre un son avec la notification</string>
-    <string name="show_day_dose_count">Afficher aussi le nombre de doses prises au cours des dernières 24 heures sur la pgae d\'historique de ce médicament ?</string>
-    <string name="override_global_notify_defaults">Utiliser des préférences de notification par défaut spécifiques pour ce médicament ? (Vous pouvez toujours modifier les paramètres de notification pour chaque dose.)</string>
-    <string name="track_inventory">Suivez votre stock personnel de ce médicament ?</string>
+    <string name="show_day_dose_count">Afficher aussi le nombre de doses prises au cours des dernières 24 heures sur la pgae d\'historique de ce médicament</string>
+    <string name="override_global_notify_defaults">Utiliser des préférences de notification par défaut spécifiques pour ce médicament (vous pouvez toujours modifier les paramètres de notification pour chaque dose)</string>
+    <string name="track_inventory">Suivez votre stock personnel de ce médicament</string>
     <string name="reported_inventory">doses actuellement disponibles en stock</string>
     <string name="inventory_reported_at">Dernières doses restantes enregistrées %1$s</string>
     <string name="inventory">%1$s en stock</string>
@@ -190,8 +190,8 @@
     <string name="changelog_title">Nouveautés</string>
     <string name="info_link_title">Code source et informations supplémentaires disponibles sur GitHub</string>
     <string name="translation_link_title">Aidez à traduire cette appli</string>
-    <string name="welcome_dialog_title">Nouvelles fonctionnalités</string>
-    <string name="welcome_dialog_content">NOUVEAU : les médicaments peuvent être archivés pour les masquer de l\'écran principal.\n\nNOUVEAU : vérifiez les autorisations de l\'appareil pour recevoir les notifications en temps réel (au lieu d\'un retard de 10 minutes) !</string>
+    <string name="update_dialog_title">Nouvelles fonctionnalités</string>
+    <string name="update_dialog_content">NOUVEAU : Il est désormais possible de définir des délais d\'expiration sur mesure pour les doses.</string>
     <string name="repair">Réparer</string>
     <string name="repair_db">Réparer la base de données</string>
     <string name="error">Erreur :</string>

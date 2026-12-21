@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Log;
 
 import androidx.preference.PreferenceManager;
 
@@ -25,7 +26,7 @@ import java.util.List;
 public class DbHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "pilltime.db";
-    public static final int DB_VERSION = 9;
+    public static final int DB_VERSION = 10;
 
     private final Context context;
 
@@ -41,6 +42,7 @@ public class DbHelper extends SQLiteOpenHelper {
         int colId = -1;
         String name;
         boolean existsInDb = false;
+        boolean doSetDefault = false;
 
         public DbCol(String name) { this.name = name; }
 
@@ -49,9 +51,17 @@ public class DbHelper extends SQLiteOpenHelper {
         }
 
         public String getSqlType() { return "INTEGER"; }
+        public String getDefaultValueForStmt() { return "\"\""; }
+        public String getAddColumnStmt() {
+            return String.format(" ADD COLUMN %1$s %2$s %3$s",
+                    this.name,
+                    this.getSqlType(),
+                    this.doSetDefault ? " DEFAULT " + this.getDefaultValueForStmt() : "");
+        }
     }
 
     static class DbColString extends DbCol {
+        String defaultVal = "";
         public DbColString(String name) { super(name); }
 
         public String getValFromCursor(Cursor cursor) {
@@ -64,8 +74,14 @@ public class DbHelper extends SQLiteOpenHelper {
     }
 
     static class DbColBoolean extends DbCol {
+        int defaultVal = 0;
         public DbColBoolean(String name) { super(name); }
-
+        public DbColBoolean(String name, boolean defaultVal) {
+            super(name);
+            this.defaultVal = defaultVal ? 1 : 0;
+            this.doSetDefault = true;
+        }
+        public String getDefaultValueForStmt() { return String.valueOf(defaultVal); }
         public boolean getValFromCursor(Cursor cursor) {
             if (this.colId < 0) this.setColId(cursor);
             if (this.colId < 0) return false;
@@ -74,7 +90,14 @@ public class DbHelper extends SQLiteOpenHelper {
     }
 
     static class DbColInt extends DbCol {
+        int defaultVal = 0;
         public DbColInt(String name) { super(name); }
+        public DbColInt(String name, int defaultVal) {
+            super(name);
+            this.defaultVal = defaultVal;
+            this.doSetDefault = true;
+        }
+        public String getDefaultValueForStmt() { return String.valueOf(defaultVal); }
 
         public int getValFromCursor(Cursor cursor) {
             if (this.colId < 0) this.setColId(cursor);
@@ -84,6 +107,7 @@ public class DbHelper extends SQLiteOpenHelper {
     }
 
     static class DbColDouble extends DbCol {
+        double defaultVal = 0.0;
         public DbColDouble(String name) { super(name); }
 
         public double getValFromCursor(Cursor cursor) {
@@ -93,10 +117,13 @@ public class DbHelper extends SQLiteOpenHelper {
         }
 
         public String getSqlType() { return "REAL"; }
+        public String getDefaultValueForStmt() { return String.valueOf(defaultVal); }
     }
 
     static class DbColLong extends DbCol {
+        long defaultVal = 0;
         public DbColLong(String name) { super(name); }
+        public String getDefaultValueForStmt() { return String.valueOf(defaultVal); }
 
         public long getValFromCursor(Cursor cursor) {
             if (this.colId < 0) this.setColId(cursor);
@@ -107,13 +134,13 @@ public class DbHelper extends SQLiteOpenHelper {
 
     DbColInt medDbColId = new DbColInt("id");
     DbColString medDbColName = new DbColString("name");
-    DbColInt medDbColMaxDose = new DbColInt("max_dose");
+    DbColDouble medDbColMaxDose = new DbColDouble("max_dose");
     DbColInt medDbColDoseHours = new DbColInt("dose_hours");
     DbColString medDbColColor = new DbColString("color");
     DbColBoolean medDbColIsInventoryTracked = new DbColBoolean("is_inventory_tracked");
     DbColDouble medDbColReportedInventory = new DbColDouble("reported_inventory");
     DbColLong medDbColInventoryReportedAt = new DbColLong("inventory_reported_at");
-    DbColInt medDbColDefaultDoseCount = new DbColInt("default_dose_count");
+    DbColDouble medDbColDefaultDoseCount = new DbColDouble("default_dose_count");
     DbColBoolean medDbColShowDayDoseCount = new DbColBoolean("show_day_dose_count");
     DbColBoolean medDbColOverrideGlobalNotifyDefaults = new DbColBoolean("override_global_notify_defaults");
     DbColBoolean medDbColNotifyDefault = new DbColBoolean("notify_default");
@@ -159,10 +186,11 @@ public class DbHelper extends SQLiteOpenHelper {
 
     DbColInt doseDbColId = new DbColInt("id");
     DbColInt doseDbColMedId = new DbColInt("med_id");
-    DbColInt doseDbColCount = new DbColInt("count");
+    DbColDouble doseDbColCount = new DbColDouble("count");
     DbColLong doseDbColTakenAt = new DbColLong("taken_at");
     DbColBoolean doseDbColNotify = new DbColBoolean("notify");
     DbColBoolean doseDbColNotifySound = new DbColBoolean("notify_sound");
+    DbColInt doseDbColHours = new DbColInt("hours", -1);
 
     private final DbCol[] doseCols = {
             doseDbColId,
@@ -170,7 +198,8 @@ public class DbHelper extends SQLiteOpenHelper {
             doseDbColCount,
             doseDbColTakenAt,
             doseDbColNotify,
-            doseDbColNotifySound
+            doseDbColNotifySound,
+            doseDbColHours
     };
 
     public Dose getDoseAtCursor(Cursor cursor, Context context) {
@@ -181,6 +210,7 @@ public class DbHelper extends SQLiteOpenHelper {
                 doseDbColTakenAt.getValFromCursor(cursor),
                 doseDbColNotify.getValFromCursor(cursor),
                 doseDbColNotifySound.getValFromCursor(cursor),
+                doseDbColHours.getValFromCursor(cursor),
                 context
         );
     }
@@ -202,13 +232,13 @@ public class DbHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE IF NOT EXISTS " + MEDS_TABLE + " (id INTEGER PRIMARY KEY AUTOINCREMENT)");
         for (DbCol dbCol : medCols) {
             if (dbCol.name.equals("id")) continue;
-            db.execSQL("ALTER TABLE " + MEDS_TABLE + " ADD COLUMN " + dbCol.name + " " + dbCol.getSqlType());
+            db.execSQL("ALTER TABLE " + MEDS_TABLE + dbCol.getAddColumnStmt());
         }
 
         db.execSQL("CREATE TABLE IF NOT EXISTS " + DOSES_TABLE + " (id INTEGER PRIMARY KEY AUTOINCREMENT)");
         for (DbCol dbCol : doseCols) {
             if (dbCol.name.equals("id")) continue;
-            db.execSQL("ALTER TABLE " + DOSES_TABLE + " ADD COLUMN " + dbCol.name + " " + dbCol.getSqlType());
+            db.execSQL("ALTER TABLE " + DOSES_TABLE + dbCol.getAddColumnStmt());
         }
     }
 
@@ -220,6 +250,8 @@ public class DbHelper extends SQLiteOpenHelper {
 
         db.execSQL("CREATE TABLE IF NOT EXISTS " + MEDS_TABLE + " (id INTEGER PRIMARY KEY AUTOINCREMENT)");
         db.execSQL("CREATE TABLE IF NOT EXISTS " + DOSES_TABLE + " (id INTEGER PRIMARY KEY AUTOINCREMENT)");
+
+        // Repair Meds Table
 
         for (DbCol dbCol : medCols) {
             dbCol.existsInDb = false;
@@ -242,6 +274,7 @@ public class DbHelper extends SQLiteOpenHelper {
                     }
                 }
                 if (!keepCol) {
+                    Log.d(context.getPackageName(), "Dropping column " + colName);
                     db.execSQL("ALTER TABLE " + MEDS_TABLE + " DROP COLUMN " + colName);
                 }
             } while (cursor.moveToNext());
@@ -259,10 +292,11 @@ public class DbHelper extends SQLiteOpenHelper {
                 for (DbCol dbCol : medCols) {
                     if (dbCol.name.equals(colName)) {
                         if (!colType.equals(dbCol.getSqlType())) {
+                            Log.d(context.getPackageName(), "Changing column type " + dbCol.name);
                             db.execSQL("ALTER TABLE " + MEDS_TABLE + " ADD COLUMN " + dbCol.name + "_TEMP " + dbCol.getSqlType());
                             db.execSQL("UPDATE " + MEDS_TABLE + " SET " + dbCol.name + "_TEMP = CAST (" + dbCol.name + " as " + dbCol.getSqlType() + ")");
                             db.execSQL("ALTER TABLE " + MEDS_TABLE + " DROP COLUMN " + dbCol.name);
-                            db.execSQL("ALTER TABLE " + MEDS_TABLE + " ADD COLUMN " + dbCol.name + " " + dbCol.getSqlType());
+                            db.execSQL("ALTER TABLE " + MEDS_TABLE + dbCol.getAddColumnStmt());
                             db.execSQL("UPDATE " + MEDS_TABLE + " SET " + dbCol.name + " = " + dbCol.name + "_TEMP");
                             db.execSQL("ALTER TABLE " + MEDS_TABLE + " DROP COLUMN " + dbCol.name + "_TEMP");
                         }
@@ -275,7 +309,71 @@ public class DbHelper extends SQLiteOpenHelper {
 
         for (DbCol dbCol : medCols) {
             if (!dbCol.existsInDb) {
-                db.execSQL("ALTER TABLE " + MEDS_TABLE + " ADD COLUMN " + dbCol.name + " " + dbCol.getSqlType());
+                Log.d(context.getPackageName(), "Adding column " + dbCol.name);
+                db.execSQL("ALTER TABLE " + DOSES_TABLE + dbCol.getAddColumnStmt());
+            }
+        }
+
+        // Repair Doses Table
+
+        for (DbCol dbCol : doseCols) {
+            dbCol.existsInDb = false;
+        }
+
+        stmt = "PRAGMA table_info(" + DOSES_TABLE + ")";
+
+        // Remove any columns that are no longer used
+        cursor = db.rawQuery(stmt, null);
+        if (cursor.moveToFirst()) {
+            do {
+                int nameIndex = cursor.getColumnIndex("name");
+                String colName = cursor.getString(nameIndex);
+                boolean keepCol = false;
+                for (DbCol dbCol : doseCols) {
+                    if (dbCol.name.equals(colName)) {
+                        keepCol = true;
+                        dbCol.existsInDb = true;
+                        break;
+                    }
+                }
+                if (!keepCol) {
+                    Log.d(context.getPackageName(), "Dropping column " + colName);
+                    db.execSQL("ALTER TABLE " + DOSES_TABLE + " DROP COLUMN " + colName);
+                }
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+
+        // Change any columns that have the incorrect type
+        cursor = db.rawQuery(stmt, null);
+        if (cursor.moveToFirst()) {
+            do {
+                int nameIndex = cursor.getColumnIndex("name");
+                int typeIndex = cursor.getColumnIndex("type");
+                String colName = cursor.getString(nameIndex);
+                String colType = cursor.getString(typeIndex);
+                for (DbCol dbCol : doseCols) {
+                    if (dbCol.name.equals(colName)) {
+                        if (!colType.equals(dbCol.getSqlType())) {
+                            Log.d(context.getPackageName(), "Changing column type " + dbCol.name);
+                            db.execSQL("ALTER TABLE " + DOSES_TABLE + " ADD COLUMN " + dbCol.name + "_TEMP " + dbCol.getSqlType());
+                            db.execSQL("UPDATE " + DOSES_TABLE + " SET " + dbCol.name + "_TEMP = CAST (" + dbCol.name + " as " + dbCol.getSqlType() + ")");
+                            db.execSQL("ALTER TABLE " + DOSES_TABLE + " DROP COLUMN " + dbCol.name);
+                            db.execSQL("ALTER TABLE " + DOSES_TABLE + dbCol.getAddColumnStmt());
+                            db.execSQL("UPDATE " + DOSES_TABLE + " SET " + dbCol.name + " = " + dbCol.name + "_TEMP");
+                            db.execSQL("ALTER TABLE " + DOSES_TABLE + " DROP COLUMN " + dbCol.name + "_TEMP");
+                        }
+                        break;
+                    }
+                }
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+
+        for (DbCol dbCol : doseCols) {
+            if (!dbCol.existsInDb) {
+                Log.d(context.getPackageName(), "Adding column " + dbCol.name);
+                db.execSQL("ALTER TABLE " + DOSES_TABLE + dbCol.getAddColumnStmt());
             }
         }
     }
@@ -398,6 +496,7 @@ public class DbHelper extends SQLiteOpenHelper {
         cv.put(doseDbColTakenAt.name, dose.getTakenAt());
         cv.put(doseDbColNotify.name, dose.getNotify());
         cv.put(doseDbColNotifySound.name, dose.getNotifySound());
+        cv.put(doseDbColHours.name, dose.getHours());
         long insertID = db.insertOrThrow(DOSES_TABLE, null, cv);
         db.close();
         return (int) insertID;
@@ -412,6 +511,7 @@ public class DbHelper extends SQLiteOpenHelper {
         cv.put(doseDbColTakenAt.name, dose.getTakenAt());
         cv.put(doseDbColNotify.name, dose.getNotify());
         cv.put(doseDbColNotifySound.name, dose.getNotifySound());
+        cv.put(doseDbColHours.name, dose.getHours());
         String[] selectionArgs = new String[]{String.valueOf(dose.getId())};
         int update = db.update(DOSES_TABLE, cv, "id = ?", selectionArgs);
         db.close();
@@ -452,9 +552,9 @@ public class DbHelper extends SQLiteOpenHelper {
         return returnList;
     }
 
-    public Double getDoseCountBetween(SQLiteDatabase db, Integer medId, long startTime, long endTime) {
+    public double getDoseCountBetween(SQLiteDatabase db, Integer medId, long startTime, long endTime) {
         double doseCount = 0D;
-        String stmt = "SELECT SUM(" + doseDbColCount.name + ") AS doseCount FROM " + DOSES_TABLE
+        String stmt = "SELECT SUM(" + doseDbColCount.name + ") AS dose_count FROM " + DOSES_TABLE
                 + " WHERE " + doseDbColMedId.name + " = ?"
                 + " AND " + doseDbColTakenAt.name + " >= ?"
                 + " AND " + doseDbColTakenAt.name + " <= ?";
@@ -465,7 +565,7 @@ public class DbHelper extends SQLiteOpenHelper {
         };
         Cursor cursor = db.rawQuery(stmt, selectionArgs);
         if (cursor.moveToFirst()) {
-            int col_doseCount = cursor.getColumnIndex("doseCount");
+            int col_doseCount = cursor.getColumnIndex("dose_count");
             doseCount = cursor.getDouble(col_doseCount);
         }
         cursor.close();
@@ -474,16 +574,13 @@ public class DbHelper extends SQLiteOpenHelper {
 
     public void updateMedTimes(Med med) {
         long now = System.currentTimeMillis() / 1000L;
-        long earliestActiveTakenAt = now - med.getDoseDurationInSeconds();
         SQLiteDatabase db = this.getReadableDatabase();
-        med.setActiveDoseCount(getDoseCountBetween(db, med.getId(), earliestActiveTakenAt, now));
 
         // Get latest dose
-        String stmt = "SELECT * FROM " + DOSES_TABLE
-                + " WHERE " + doseDbColMedId.name + " = ?"
-                + " AND " + doseDbColTakenAt.name + " <= ?"
-                + " ORDER BY " + doseDbColTakenAt.name + " DESC, id DESC" +
-                " LIMIT 1";
+        String stmt = String.format("SELECT * FROM %1$s WHERE %2$s=? AND %3$s<=? ORDER BY %3$s DESC, id DESC LIMIT 1",
+                DOSES_TABLE,
+                doseDbColMedId.name,
+                doseDbColTakenAt.name);
         String[] selectionArgs = new String[]{
                 String.valueOf(med.getId()),
                 String.valueOf(now)
@@ -500,19 +597,43 @@ public class DbHelper extends SQLiteOpenHelper {
 
         if (med.getLatestDose() == null) {
             med.setNextExpiringDose(null);
+            med.setActiveDoseCount(0);
+            med.setPastDayDoseCount(0);
+            med.setCurrentInventory(Math.max(0D, med.getReportedInventory()));
         } else {
+
+            // Get active dose count
+            stmt = String.format(
+                    "SELECT SUM(SQ.%1$s) AS dose_count FROM (SELECT D.%1$s AS %1$s, (D.%2$s + (CASE WHEN D.%3$s<0 THEN M.%4$s ELSE D.%3$s END * 60 * 60)) AS expires_at FROM %5$s D LEFT JOIN %6$s M ON D.%7$s=M.id WHERE D.%7$s=? AND D.%2$s<=%8$s AND expires_at>%8$s) AS SQ",
+                    doseDbColCount.name,
+                    doseDbColTakenAt.name,
+                    doseDbColHours.name,
+                    medDbColDoseHours.name,
+                    DOSES_TABLE,
+                    MEDS_TABLE,
+                    doseDbColMedId.name,
+                    now
+            );
+            selectionArgs = new String[]{String.valueOf(med.getId())};
+            cursor = db.rawQuery(stmt, selectionArgs);
+            if (cursor.moveToFirst()) {
+                int col_doseCount = cursor.getColumnIndex("dose_count");
+                med.setActiveDoseCount(cursor.getDouble(col_doseCount));
+            }
+            cursor.close();
+
             // Get next expiring dose
-            stmt = "SELECT * FROM " + DOSES_TABLE
-                    + " WHERE " + doseDbColMedId.name + " = ?"
-                    + " AND " + doseDbColTakenAt.name + " >= ?"
-                    + " AND " + doseDbColTakenAt.name + " <= ?"
-                    + " ORDER BY " + doseDbColTakenAt.name + " ASC, id ASC" +
-                    " LIMIT 1";
-            selectionArgs = new String[]{
-                    String.valueOf(med.getId()),
-                    String.valueOf(earliestActiveTakenAt),
-                    String.valueOf(now)
-            };
+            stmt = String.format(
+                    "SELECT D.*, (D.%1$s + (CASE WHEN D.%2$s<0 THEN M.%3$s ELSE D.%2$s END * 60 * 60)) AS expires_at FROM %4$s D LEFT JOIN %5$s M ON D.%6$s=M.id WHERE D.%6$s=? AND D.%1$s<=%7$s AND expires_at>%7$s ORDER BY expires_at ASC LIMIT 1",
+                    doseDbColTakenAt.name,
+                    doseDbColHours.name,
+                    medDbColDoseHours.name,
+                    DOSES_TABLE,
+                    MEDS_TABLE,
+                    doseDbColMedId.name,
+                    now
+            );
+            selectionArgs = new String[]{ String.valueOf(med.getId()) };
             cursor = db.rawQuery(stmt, selectionArgs);
             if (cursor.moveToFirst()) {
                 Dose nextExpiringDose = getDoseAtCursor(cursor, context);
@@ -522,34 +643,39 @@ public class DbHelper extends SQLiteOpenHelper {
                 med.setNextExpiringDose(null);
             }
             cursor.close();
+
+            // Get past 24 hours dose count
+            med.setPastDayDoseCount(getDoseCountBetween(db, med.getId(), now - 86400, now));
+
+            // Get remaining inventory
+            if (med.getReportedInventory() > 0) {
+                med.setCurrentInventory(
+                        Math.max(0D,
+                                med.getReportedInventory() - getDoseCountBetween(
+                                        db, med.getId(), med.getInventoryReportedAt(), now
+                                )
+                        )
+                );
+            } else {
+                med.setCurrentInventory(0D);
+            }
         }
 
-        med.setPastDayDoseCount(getDoseCountBetween(db, med.getId(), now - 86400, now));
-        if (med.getReportedInventory() > 0) {
-            med.setCurrentInventory(
-                    Math.max(0,
-                            med.getReportedInventory() - getDoseCountBetween(
-                                    db, med.getId(), med.getInventoryReportedAt(), now
-                            )
-                    )
-            );
-        } else {
-            med.setCurrentInventory(0D);
-        }
         db.close();
     }
 
-    public List<Dose> getActiveDoses() {
+    public List<Dose> getUnexpiredDosesToNotify() {
         List<Dose> returnList = new ArrayList<>();
         long now = System.currentTimeMillis() / 1000L;
         SQLiteDatabase db = this.getReadableDatabase();
-        // NOTE: using selectionArgs here for `now` didn't work for some reason
-        String stmt = "SELECT *, D.id as dose_id, " +
-                "(D." + doseDbColTakenAt.name + " + M." + medDbColDoseHours.name + " * 60 * 60) AS expires_at " +
-                "FROM " + MEDS_TABLE + " M " +
-                "LEFT JOIN " + DOSES_TABLE + " D " +
-                "ON D." + doseDbColMedId.name + " = M.id " +
-                "WHERE D." + doseDbColNotify.name + " > 0 AND expires_at > " + now;
+        String stmt = String.format("SELECT D.*, (D.%1$s + (CASE WHEN D.%2$s<0 THEN M.%3$s ELSE D.%2$s END * 60 * 60)) AS expires_at FROM %4$s D LEFT JOIN %5$s M ON D.%6$s=M.id WHERE D.%6$s>0 AND expires_at>%7$s",
+                doseDbColTakenAt.name,
+                doseDbColHours.name,
+                medDbColDoseHours.name,
+                DOSES_TABLE,
+                MEDS_TABLE,
+                doseDbColNotify.name,
+                now);
         Cursor cursor = db.rawQuery(stmt, null);
         if (cursor.moveToFirst()) {
             int col_expiresAt = cursor.getColumnIndex("expires_at");
@@ -567,16 +693,13 @@ public class DbHelper extends SQLiteOpenHelper {
 
     public void removeDoseAndOlder(Med med, Dose dose) {
         SQLiteDatabase db = this.getWritableDatabase();
+        String whereClause = String.format("%1$s = ? AND %2$s <= ?",
+                doseDbColMedId.name,
+                doseDbColTakenAt.name);
         String[] selectionArgs = new String[]{
                 String.valueOf(med.getId()),
-                String.valueOf(dose.getTakenAt()),
-                String.valueOf(dose.getTakenAt()),
-                String.valueOf(dose.getId())
+                String.valueOf(dose.getTakenAt())
         };
-        String whereClause = doseDbColMedId.name + " = ? AND (" +
-                doseDbColTakenAt.name + " < ?  OR (" +
-                doseDbColTakenAt.name + " = ? AND " +
-                "id <= ?))";
         db.delete(DOSES_TABLE, whereClause, selectionArgs);
         db.close();
     }
@@ -606,6 +729,7 @@ public class DbHelper extends SQLiteOpenHelper {
         colCodesMap.put(doseDbColTakenAt.name, "d2");
         colCodesMap.put(doseDbColNotify.name, "d3");
         colCodesMap.put(doseDbColNotifySound.name, "d4");
+        colCodesMap.put(doseDbColHours.name, "d5");
 
         JSONObject colCodesObject = new JSONObject();
         colCodesObject.put(medDbColName.name, colCodesMap.get(medDbColName.name));
@@ -625,6 +749,7 @@ public class DbHelper extends SQLiteOpenHelper {
         colCodesObject.put(doseDbColTakenAt.name, colCodesMap.get(doseDbColTakenAt.name));
         colCodesObject.put(doseDbColNotify.name, colCodesMap.get(doseDbColNotify.name));
         colCodesObject.put(doseDbColNotifySound.name, colCodesMap.get(doseDbColNotifySound.name));
+        colCodesObject.put(doseDbColHours.name, colCodesMap.get(doseDbColHours.name));
         dbObject.put("col_codes", colCodesObject);
 
         rootJsonObject.put("db", dbObject);
@@ -664,6 +789,9 @@ public class DbHelper extends SQLiteOpenHelper {
                         doseObject.put(colCodesMap.get(doseDbColTakenAt.name), dose.getTakenAt());
                         doseObject.put(colCodesMap.get(doseDbColNotify.name), (dose.getNotify() ? 1 : 0));
                         doseObject.put(colCodesMap.get(doseDbColNotifySound.name), (dose.getNotifySound() ? 1 : 0));
+                        int hours = dose.getHours();
+                        if (hours <= 0) hours = -1;
+                        doseObject.put(colCodesMap.get(doseDbColHours.name), hours);
                         dosesArray.put(j, doseObject);
                         ++j;
                     } while (doseCursor.moveToNext());
@@ -794,12 +922,17 @@ public class DbHelper extends SQLiteOpenHelper {
                 long takenAt = doseObject.getLong(colCodesMap.get(doseDbColTakenAt.name));
                 boolean notify = getBoolFromJsonObj(doseObject, colCodesMap.get(doseDbColNotify.name));
                 boolean notifySound = getBoolFromJsonObj(doseObject, colCodesMap.get(doseDbColNotifySound.name));
+                int hours = colCodesMap.containsKey(doseDbColHours.name)
+                        ? doseObject.getInt(colCodesMap.get(doseDbColHours.name))
+                        : -1;
+                if (hours <= 0) hours = -1;
                 cv = new ContentValues();
                 cv.put(doseDbColMedId.name, medID);
                 cv.put(doseDbColCount.name, count);
                 cv.put(doseDbColTakenAt.name, takenAt);
                 cv.put(doseDbColNotify.name, notify);
                 cv.put(doseDbColNotifySound.name, notifySound);
+                cv.put(doseDbColHours.name, hours);
                 db.insert(DOSES_TABLE, null, cv);
             }
         }

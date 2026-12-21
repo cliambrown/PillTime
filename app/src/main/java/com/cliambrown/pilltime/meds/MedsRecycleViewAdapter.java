@@ -87,6 +87,7 @@ public class MedsRecycleViewAdapter extends RecyclerView.Adapter<MedsRecycleView
             Dose dose1 = new Dose(-1, medID, count, takenAt,
                     holder.med.getNetNotifyDefault(context),
                     holder.med.getNetNotifySoundDefault(context),
+                    -1,
                     context);
             mApp.addDose(holder.med, dose1);
             return true;
@@ -201,8 +202,8 @@ public class MedsRecycleViewAdapter extends RecyclerView.Adapter<MedsRecycleView
         final LinearLayout ll_rvMed_medInfo;
         final TextView tv_rvMed_name;
         final TextView tv_rvMed_maxDoseInfo;
-        final TextView tv_rvMed_takenInPast;
-        final TextView tv_rvMed_latestDoseExpiresIn;
+        final TextView tv_rvMed_activeDoses;
+        final TextView tv_rvMed_nextDoseExpiresIn;
         final TextView tv_rvMed_lastTaken;
         final LinearLayout ll_rvMed_footer;
         final TextView tv_rvMed_inventory;
@@ -217,8 +218,8 @@ public class MedsRecycleViewAdapter extends RecyclerView.Adapter<MedsRecycleView
             ll_rvMed_medInfo = itemView.findViewById(R.id.ll_rvMed_medInfo);
             tv_rvMed_name = itemView.findViewById(R.id.tv_rvMed_name);
             tv_rvMed_maxDoseInfo = itemView.findViewById(R.id.tv_rvMed_maxDoseInfo);
-            tv_rvMed_takenInPast = itemView.findViewById(R.id.tv_rvMed_takenInPast);
-            tv_rvMed_latestDoseExpiresIn = itemView.findViewById(R.id.tv_rvMed_latestDoseExpiresIn);
+            tv_rvMed_activeDoses = itemView.findViewById(R.id.tv_rvMed_activeDoses);
+            tv_rvMed_nextDoseExpiresIn = itemView.findViewById(R.id.tv_rvMed_nextDoseExpiresIn);
             tv_rvMed_lastTaken = itemView.findViewById(R.id.tv_rvMed_lastTaken);
             ll_rvMed_footer = itemView.findViewById(R.id.ll_rvMed_footer);
             tv_rvMed_inventory = itemView.findViewById(R.id.tv_rvMed_inventory);
@@ -227,14 +228,15 @@ public class MedsRecycleViewAdapter extends RecyclerView.Adapter<MedsRecycleView
 
         public void onTimesChanged() {
             if (med == null) return;
-            double currentTotalDoseCount = med.getActiveDoseCount();
+            double activeDoseCount = med.getActiveDoseCount();
             Dose latestDose = med.getLatestDose();
             Dose nextExpiringDose = med.getNextExpiringDose();
-            if (latestDose == null || currentTotalDoseCount == 0 || nextExpiringDose == null) {
-                tv_rvMed_latestDoseExpiresIn.setVisibility(View.GONE);
+            if (activeDoseCount == 0 || nextExpiringDose == null) {
+                tv_rvMed_nextDoseExpiresIn.setVisibility(View.GONE);
             } else {
+                nextExpiringDose.updateTimes(med);
                 double nextExpiringDoseCount = nextExpiringDose.getCount();
-                long expiresAtUnix = nextExpiringDose.getTakenAt() + med.getDoseDurationInSeconds();
+                long expiresAtUnix = nextExpiringDose.getExpiresAt();
                 String timeAgo = Utils.getRelativeTimeSpanString(context, expiresAtUnix, false);
                 String countStr = Utils.getStrFromDbl(nextExpiringDoseCount);
                 String unformatted = context.getResources().getQuantityString(R.plurals.amount_expires_in_time,
@@ -246,14 +248,15 @@ public class MedsRecycleViewAdapter extends RecyclerView.Adapter<MedsRecycleView
                 spans = new ArrayList<>();
                 spans.add(new StyleSpan(Typeface.BOLD));
                 spansList.add(spans);
-                tv_rvMed_latestDoseExpiresIn.setText(Utils.styleString(unformatted, spansList, countStr,
+                tv_rvMed_nextDoseExpiresIn.setText(Utils.styleString(unformatted, spansList, countStr,
                         timeAgo + " (" + Utils.simpleFutureTime(context, expiresAtUnix) + ")"));
-                tv_rvMed_latestDoseExpiresIn.setVisibility(View.VISIBLE);
+                tv_rvMed_nextDoseExpiresIn.setVisibility(View.VISIBLE);
             }
             String timeAgoString;
             if (latestDose == null) {
                 timeAgoString = context.getString(R.string.never);
             } else {
+                latestDose.updateTimes(med);
                 timeAgoString = Utils.getRelativeTimeSpanString(context, latestDose.getTakenAt(), true);
             }
             String unformatted = context.getString(R.string.last_taken);
@@ -263,10 +266,10 @@ public class MedsRecycleViewAdapter extends RecyclerView.Adapter<MedsRecycleView
             spansList.add(spans);
             tv_rvMed_lastTaken.setText(Utils.styleString(unformatted, spansList, timeAgoString));
             int colorAttrResId = R.attr.textColorPrimary;
-            if (currentTotalDoseCount >= med.getMaxDose()) {
+            if (activeDoseCount >= med.getMaxDose()) {
                 colorAttrResId = R.attr.redText;
             }
-            tv_rvMed_takenInPast.setText(Utils.buildTakenInPastString(context, colorAttrResId, currentTotalDoseCount,
+            tv_rvMed_activeDoses.setText(Utils.buildActiveDosesString(context, colorAttrResId, activeDoseCount,
                     med.getDoseHours()));
         }
 

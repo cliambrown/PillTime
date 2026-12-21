@@ -46,7 +46,7 @@ public class MedActivity extends AppCompatActivity {
     Menu optionsMenu;
     TextView tv_med_name;
     TextView tv_med_maxDoseInfo;
-    TextView tv_med_takenInPast;
+    TextView tv_med_activeDoses;
     TextView tv_med_takenInPastDay;
 
     TextView tv_med_inventory;
@@ -86,7 +86,7 @@ public class MedActivity extends AppCompatActivity {
 
         tv_med_name = findViewById(R.id.tv_med_name);
         tv_med_maxDoseInfo = findViewById(R.id.tv_med_maxDoseInfo);
-        tv_med_takenInPast = findViewById(R.id.tv_med_takenInPast);
+        tv_med_activeDoses = findViewById(R.id.tv_med_activeDoses);
         tv_med_takenInPastDay = findViewById(R.id.tv_med_takenInPastDay);
         tv_med_inventory = findViewById(R.id.tv_med_inventory);
         ll_med_no_doses = findViewById(R.id.ll_med_no_doses);
@@ -117,6 +117,7 @@ public class MedActivity extends AppCompatActivity {
         broadcastReceiver = new MedActivity.MedBroadcastReceiver();
         broadcastReceiverFilter = new IntentFilter();
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.DB_CLEARED");
+        broadcastReceiverFilter.addAction("com.cliambrown.broadcast.DB_REPAIRED");
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.MED_EDITED");
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.MED_ARCHIVED_OR_UNARCHIVED");
         broadcastReceiverFilter.addAction("com.cliambrown.broadcast.DOSES_LOADED");
@@ -139,6 +140,7 @@ public class MedActivity extends AppCompatActivity {
             Dose dose1 = new Dose(-1, medID, count, takenAt,
                     med.getNetNotifyDefault(this),
                     med.getNetNotifySoundDefault(this),
+                    -1,
                     this);
             mApp.addDose(med, dose1);
             return true;
@@ -161,11 +163,7 @@ public class MedActivity extends AppCompatActivity {
         onMedInfoChanged();
 
         getDoses();
-        med.updateTimes(mApp.getDbHelper());
-        onMedTimesChanged();
-        for (Dose dose: doses) {
-            dose.updateTimes(med);
-        }
+        updateAllTimes(false);
         mAdapter.setDoses(doses);
 
         // As of Android 14, registerReceiver now requires a flag (RECEIVER_EXPORTED or _NOT_).
@@ -200,7 +198,10 @@ public class MedActivity extends AppCompatActivity {
             String action = intent.getAction();
             if (action == null) return;
 
-            if (action.equals("com.cliambrown.broadcast.DB_CLEARED")) {
+            if (
+                    action.equals("com.cliambrown.broadcast.DB_CLEARED")
+                    || action.equals("com.cliambrown.broadcast.DB_REPAIRED")
+            ) {
                 MedActivity.this.finish();
                 return;
             }
@@ -348,7 +349,7 @@ public class MedActivity extends AppCompatActivity {
         if (med.getActiveDoseCount() >= med.getMaxDose()) {
             colorAttrResId = R.attr.redText;
         }
-        tv_med_takenInPast.setText(Utils.buildTakenInPastString(this, colorAttrResId, med.getActiveDoseCount(),
+        tv_med_activeDoses.setText(Utils.buildActiveDosesString(this, colorAttrResId, med.getActiveDoseCount(),
                 med.getDoseHours()));
         if (!med.getShowDayDoseCount() || med.getDoseHours() == 24) {
             tv_med_takenInPastDay.setVisibility(View.GONE);
@@ -361,10 +362,15 @@ public class MedActivity extends AppCompatActivity {
     }
 
     public void updateAllTimes() {
+        updateAllTimes(true);
+    }
+
+    public void updateAllTimes(boolean notifyItemChanged) {
+        med.updateTimes(mApp.getDbHelper());
         onMedTimesChanged();
         for (int i=0; i<doses.size(); ++i) {
             doses.get(i).updateTimes(med);
-            mAdapter.notifyItemChanged(i, "times_changed");
+            if (notifyItemChanged) mAdapter.notifyItemChanged(i, "times_changed");
         }
     }
 
@@ -377,7 +383,7 @@ public class MedActivity extends AppCompatActivity {
                 handler.post(MedActivity.this::updateAllTimes);
             }
         };
-        timer.schedule(doAsynchronousTask, 60000, 60000); // once every minute
+        timer.schedule(doAsynchronousTask, 30000, 30000); // once every minute
     }
 
     public void activateMultiSelect(int doseID) {

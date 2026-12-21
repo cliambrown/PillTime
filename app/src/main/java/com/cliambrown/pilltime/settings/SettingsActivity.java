@@ -266,7 +266,7 @@ public class SettingsActivity extends AppCompatActivity
                                 SettingsActivity activity = (SettingsActivity) getActivity();
                                 if (activity == null) return;
                                 PillTimeApplication mApp = (PillTimeApplication) activity.getApplication();
-                                mApp.clearMeds();
+                                mApp.clearDb();
                             })
                             .setNegativeButton(R.string.cancel, (dialog, id) -> dialog.dismiss());
                     builder.show();
