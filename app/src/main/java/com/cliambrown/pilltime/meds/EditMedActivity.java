@@ -185,8 +185,8 @@ public class EditMedActivity extends SimpleMenuActivity {
             if (isChecked) mApp.recordEnabledNotifications();
         });
 
-        if (med.getReportedInventory() > 0) {
-            et_editMed_reportedInventory.setText(Utils.getStrFromDbl(med.getReportedInventory()));
+        if (med.getCurrentInventory() >= 0) {
+            et_editMed_reportedInventory.setText(Utils.getStrFromDbl(med.getCurrentInventory()));
         }
 
         btn_editMed_minusReportedInventory.setOnClickListener(
