@@ -31,7 +31,7 @@
 * Track remaining inventory of your meds
 * Light and dark themes
 
-Made by [C. Liam Brown](https://cliambrown.com) with notable contributions from [@mrmaffen](https://github.com/mrmaffen).
+Artisanally hand-coded by [C. Liam Brown](https://cliambrown.com), with notable contributions from [@mrmaffen](https://github.com/mrmaffen).
 
 ## Other Features
 

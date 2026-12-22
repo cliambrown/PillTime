@@ -140,7 +140,9 @@ public class Utils {
     }
 
     public static SpannableString buildActiveDosesString(Context context, @AttrRes int colorAttrResId, double activeDoseCount, int doseHours) {
-        String activeDosesRaw = context.getResources().getQuantityString(R.plurals.active_doses, (int) activeDoseCount);
+        int activeDoseCountInt = (int) Math.floor(activeDoseCount);
+        if (activeDoseCount > 1.0 && activeDoseCount <= 2.0) activeDoseCountInt = 2;
+        String activeDosesRaw = context.getResources().getQuantityString(R.plurals.active_doses, activeDoseCountInt);
         String activeDoseCountString = Utils.getStrFromDbl(activeDoseCount);
         List<List<ParcelableSpan>> spansList = new ArrayList<>();
         List<ParcelableSpan> spans = new ArrayList<>();
