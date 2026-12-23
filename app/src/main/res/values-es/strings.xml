@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="reported_inventory">dosis restantes almacenadas</string>
+    <string name="reported_inventory">Dosis restantes almacenadas</string>
     <string name="inventory_reported_at">Dosis restantes registradas por última vez %1$s</string>
     <string name="inventory">Quedan %1$s almacenadas</string>
     <string name="med_deleted">Medicamento eliminado</string>
     <string name="dose_saved">Dosis guardada</string>
-    <string name="med_archived">Medicamento archivada</string>
-    <string name="med_unarchived">Medicamento desarchivada</string>
+    <string name="med_archived">Medicamento archivado</string>
+    <string name="med_unarchived">Medicamento desarchivado</string>
     <string name="med_saved">Medicamento guardado</string>
     <string name="error_importing_database">Error importando la base de datos:</string>
     <string name="data_imported">Datos importados</string>
@@ -84,7 +84,7 @@
     </plurals>
     <string name="every">cada</string>
     <string name="hour_or_day">hora o día</string>
-    <string name="default_doses">Cantidad tomada normalmente:</string>
+    <string name="default_doses">Cantidad tomada normalmente</string>
     <string name="new_med">Nuevo Medicamento</string>
     <string name="history">Histórico</string>
     <plurals name="taken_in_past_hours">
@@ -100,7 +100,7 @@
     <string name="edit_dose_title">Editar dosis de %1$s</string>
     <string name="edit_med_title">Editar %1$s</string>
     <string name="dose_history">Histórico de dosis</string>
-    <string name="amount_taken">Cantidad Tomada</string>
+    <string name="amount_taken">Cantidad tomada</string>
     <string name="new_dose">Nueva Dosis</string>
     <string name="new_dose_title">Nueva dosis de %1$s</string>
     <string name="dose_taken_at">Tomada a las</string>
@@ -233,4 +233,26 @@
     <string name="notification_without_sound">Notificación sin sonido</string>
     <string name="no_notification">Sin notificación</string>
     <string name="expired">Expiradas</string>
+    <string name="decrease_amount">Reducir cantidad</string>
+    <string name="increase_amount">Aumentar cantidad</string>
+    <string name="new_user_dialog_title">¡Te damos la bienvenida a Pill Time!</string>
+    <string name="new_user_dialog_content">Visita la página de Asistencia (el botón con el interrogante) para recibir consejos e información sobre la app.\n\nComprueba la página de Ajustes para configurar todo como más te guste.</string>
+    <string name="amount">Cantidad</string>
+    <plurals name="active_doses">
+        <item quantity="one">%1$s dosis activa</item>
+        <item quantity="many">%1$s dosis activas</item>
+        <item quantity="other">%1$s dosis activas</item>
+    </plurals>
+    <plurals name="custom_dose_hours">
+        <item quantity="one">Periodo de expiración personalizado: %1$d hora</item>
+        <item quantity="many">Periodo de expiración personalizado: %1$d horas</item>
+        <item quantity="other">Periodo de expiración personalizado: %1$d horas</item>
+    </plurals>
+    <plurals name="custom_dose_days">
+        <item quantity="one">Periodo de expiración personalizado: %1$d día</item>
+        <item quantity="many">Periodo de expiración personalizado: %1$d días</item>
+        <item quantity="other">Periodo de expiración personalizado: %1$d días</item>
+    </plurals>
+    <string name="use_med_dose_hours">Usar los ajustes de expiración de este medicamento</string>
+    <string name="expires_after">Expira tras</string>
 </resources>
