@@ -160,7 +160,7 @@
     <string name="home">Start</string>
     <string name="archives">Archiv</string>
     <string name="help">Hilfe &amp; Info</string>
-    <string name="update_dialog_content">NEU: Für Dosen können individuelle Verfallsdaten festgelegt werden.</string>
+    <string name="update_dialog_content">Für Dosen können individuelle Verfallsdaten festgelegt werden!</string>
     <string name="check_permissions">Überprüfe Berechtigungen</string>
     <string name="error">Fehler:</string>
     <string name="error_saving_to_database">Konnte die Datenbank nicht speichern</string>

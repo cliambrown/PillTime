@@ -15,7 +15,7 @@
     <string name="new_user_dialog_content">Visit the Help page (question mark button) for tips and info about the app.\n\nCheck the Settings page to make everything work the way you want it to.</string>
 
     <string name="update_dialog_title">New Features</string>
-    <string name="update_dialog_content">NEW: Doses can have custom expiration times.</string>
+    <string name="update_dialog_content">Doses can now have custom expiration times!</string>
 
     <string name="check_permissions">Check Permissions</string>
 

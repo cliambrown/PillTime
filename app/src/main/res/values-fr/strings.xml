@@ -189,7 +189,7 @@
     <string name="info_link_title">Code source et informations supplémentaires disponibles sur GitHub</string>
     <string name="translation_link_title">Aidez à traduire cette appli</string>
     <string name="update_dialog_title">Nouvelles fonctionnalités</string>
-    <string name="update_dialog_content">NOUVEAU : Il est désormais possible de définir des délais d\'expiration sur mesure pour les doses.</string>
+    <string name="update_dialog_content">Il est désormais possible de définir des délais d\'expiration sur mesure pour les doses !</string>
     <string name="repair">Réparer</string>
     <string name="repair_db">Réparer la base de données</string>
     <string name="error">Erreur :</string>
